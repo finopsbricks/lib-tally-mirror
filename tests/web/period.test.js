@@ -19,13 +19,13 @@ describe('localToday', () => {
 
 describe('reportPeriod', () => {
   it('defaults to the financial year to date, and today', () => {
-    expect(reportPeriod({}, '2026-11-27')).toEqual({ as_of: '2026-11-27', date_from: '2026-04-01', date_to: '2026-11-27' });
-    expect(reportPeriod({}, '2027-02-10')).toEqual({ as_of: '2027-02-10', date_from: '2026-04-01', date_to: '2027-02-10' });
+    expect(reportPeriod({}, '2026-11-27')).toEqual({ date: '2026-11-27', date_from: '2026-04-01', date_to: '2026-11-27' });
+    expect(reportPeriod({}, '2027-02-10')).toEqual({ date: '2027-02-10', date_from: '2026-04-01', date_to: '2027-02-10' });
   });
 
   it('keeps the dates in the URL and drops anything that is not a date', () => {
-    expect(reportPeriod({ as_of: '2025-03-31', date_from: '2025-07-01', date_to: 'soon' }, '2026-11-27')).toEqual({
-      as_of: '2025-03-31',
+    expect(reportPeriod({ date: '2025-03-31', date_from: '2025-07-01', date_to: 'soon' }, '2026-11-27')).toEqual({
+      date: '2025-03-31',
       date_from: '2025-07-01',
       date_to: '2026-11-27',
     });

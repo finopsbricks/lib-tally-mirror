@@ -247,7 +247,7 @@ export function demoRows() {
     mst_opening_bill_allocation: [{ ledger: 'Acme Logistics', name: 'OB-1', bill_date: '2026-03-20', due_date: '2026-04-19', opening_balance: 20000, is_advance: 0 }],
     trn_voucher: VOUCHERS.map(({ lines: _lines, ...v }) => ({ is_invoice: 0, is_accounting_voucher: 1, is_inventory_voucher: 0, is_order_voucher: 0, ...v })),
     trn_accounting: perLine((v, l, line) => [
-      { guid: v.guid, line, ledger: l.ledger, amount: l.amount, amount_forex: 0, currency: '₹', is_deemed_positive: l.amount < 0 ? 1 : 0, is_party_ledger: l.ledger === v.party_ledger ? 1 : 0 },
+      { guid: v.guid, line, ledger: l.ledger, amount: l.amount, amount_forex: l.amount, currency: '₹', is_deemed_positive: l.amount < 0 ? 1 : 0, is_party_ledger: l.ledger === v.party_ledger ? 1 : 0 },
     ]),
     trn_bill: perLine((v, l, line) => (l.bills ?? []).map((b) => ({ guid: v.guid, line, ledger: l.ledger, ...b }))),
     trn_bank: perLine((v, l, line) => (l.bank ?? []).map((b) => ({ guid: v.guid, line, ledger: l.ledger, ...b }))),

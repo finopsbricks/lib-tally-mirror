@@ -25,22 +25,25 @@ const SECTION_OF_BUILT_IN = {
 };
 
 /** @typedef {import('./query.js').Ref} Ref */
+
+/** A text value, null for none. @param {unknown} value @returns {string|null} */
+const textOf = (value) => (value === null || value === undefined || value === '' ? null : String(value));
 /** @typedef {import('./query.js').MirrorDb} MirrorDb */
 
 /**
  * @typedef {Object} LedgerEntry - one voucher line on the ledger
  * @property {string} voucher_guid
  * @property {number} line - the line's position in its voucher
- * @property {string} date
- * @property {string} voucher_type
- * @property {string} voucher_number
- * @property {string} narration
+ * @property {string|null} date
+ * @property {string|null} voucher_type
+ * @property {string|null} voucher_number
+ * @property {string|null} narration
  * @property {Ref[]} particulars - the other ledgers on the voucher, as Tally's Particulars column
  * @property {number} amount_paise - negative is a debit
  * @property {boolean} posts - false for a voucher that doesn't reach the books: not an accounting voucher
  *   (a Receipt Note), or of a type that doesn't post (Memorandum, Reversing Journal), as in the tie-out
  * @property {number} running_paise - the balance after this line, from the opening, counting posting lines only
- * @property {{transaction_type: string, instrument_number: string, instrument_date: string|null, bankers_date: string|null}|null} bank
+ * @property {{transaction_type: string|null, instrument_number: string|null, instrument_date: string|null, bankers_date: string|null}|null} bank
  */
 
 /**
@@ -72,10 +75,10 @@ const SECTION_OF_BUILT_IN = {
  * @typedef {Object} LedgerLine - one voucher line on the ledger, before the page adds its particulars and bank
  * @property {string} voucher_guid
  * @property {number} line - the line's position in its voucher
- * @property {string} date
- * @property {string} voucher_type
- * @property {string} voucher_number
- * @property {string} narration
+ * @property {string|null} date
+ * @property {string|null} voucher_type
+ * @property {string|null} voucher_number
+ * @property {string|null} narration - null for none, as every empty value in the mirror's answers
  * @property {number} amount_paise - negative is a debit
  * @property {boolean} posts
  * @property {number} running_paise - the balance after this line, from the opening, counting posting lines only
@@ -109,10 +112,10 @@ export async function readLedgerEntries(db, ledger) {
     return {
       voucher_guid: String(l.guid),
       line: Number(l.line),
-      date: String(l.date ?? ''),
-      voucher_type: String(l.voucher_type ?? ''),
-      voucher_number: String(l.voucher_number ?? ''),
-      narration: String(l.narration ?? ''),
+      date: textOf(l.date),
+      voucher_type: textOf(l.voucher_type),
+      voucher_number: textOf(l.voucher_number),
+      narration: textOf(l.narration),
       amount_paise: amount,
       posts,
       running_paise: running,
@@ -172,7 +175,7 @@ export async function readLedger(db, ledger_guid, { page = 1 } = {}) {
     const others = await db.query(`SELECT guid, ledger FROM trn_accounting WHERE guid IN (${placeholders(page_vouchers)}) AND ledger <> ? ORDER BY guid, line`, [...page_vouchers, name]);
     for (const o of others) {
       const list = particulars.get(String(o.guid)) ?? [];
-      if (!list.some((r) => r.name === o.ledger)) list.push({ guid: ledger_guids.get(String(o.ledger)) ?? '', name: String(o.ledger) });
+      if (!list.some((r) => r.name === o.ledger)) list.push({ guid: ledger_guids.get(String(o.ledger)) ?? null, name: String(o.ledger) });
       particulars.set(String(o.guid), list);
     }
   }
@@ -190,8 +193,8 @@ export async function readLedger(db, ledger_guid, { page = 1 } = {}) {
         particulars: particulars.get(e.voucher_guid) ?? [],
         bank: bank
           ? {
-              transaction_type: String(bank.transaction_type ?? ''),
-              instrument_number: String(bank.instrument_number ?? ''),
+              transaction_type: textOf(bank.transaction_type),
+              instrument_number: textOf(bank.instrument_number),
               instrument_date: /** @type {string|null} */ (bank.instrument_date ?? null),
               bankers_date: /** @type {string|null} */ (bank.bankers_date ?? null),
             }
@@ -269,7 +272,7 @@ async function readCostCentres(db, ledger_name, posting_vouchers) {
   for (const c of await db.query('SELECT guid, cost_centre, amount_paise FROM trn_cost_centre WHERE ledger = ?', [ledger_name])) {
     if (!posting_vouchers.has(String(c.guid))) continue;
     const key = String(c.cost_centre);
-    const t = totals.get(key) ?? { cost_centre: { guid: guid_of.get(key) ?? '', name: key }, amount_paise: 0, lines: 0 };
+    const t = totals.get(key) ?? { cost_centre: { guid: guid_of.get(key) ?? null, name: key }, amount_paise: 0, lines: 0 };
     t.amount_paise += Number(c.amount_paise);
     t.lines += 1;
     totals.set(key, t);
@@ -351,7 +354,7 @@ export async function readLedgers(db, { q = '', type = '', group = '', sort = 'n
     .map((r) => ({
       guid: r.guid,
       name: r.name,
-      group: r.parent ? { guid: group_guid.get(r.parent) ?? '', name: r.parent } : null,
+      group: r.parent ? { guid: group_guid.get(r.parent) ?? null, name: r.parent } : null,
       type: r.type,
       closing_paise: r.closing_paise,
       lines: r.lines,

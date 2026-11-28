@@ -1,6 +1,5 @@
 // @ts-check
-// The date or period a report is for, from the URL: an as-at date (trial balance, balance
-// sheet) or a from-to range (profit and loss, cash flow), on the Indian financial year (April to
+// The date or period a report is for, from the URL: a date (trial balance, balance sheet) or a from-to range (profit and loss, cash flow), on the Indian financial year (April to
 // March). Plain functions with no database, so the period picker's stories can use them too.
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -37,14 +36,15 @@ const startYear = (date) => (Number(date.slice(5, 7)) >= 4 ? Number(date.slice(0
 /**
  * A report's date and period from its search params, each defaulting as the Ledger app's
  * reports do: the current financial year to date, and today. A value that isn't a date is
- * taken as missing.
- * @param {{as_of?: string|string[], date_from?: string|string[], date_to?: string|string[]}} search
+ * taken as missing. A report's own date is `date`: `as_of` is the API envelope's, when the
+ * data was synced.
+ * @param {{date?: string|string[], date_from?: string|string[], date_to?: string|string[]}} search
  * @param {string} [today] - YYYY-MM-DD
- * @returns {{as_of: string, date_from: string, date_to: string}}
+ * @returns {{date: string, date_from: string, date_to: string}}
  */
 export function reportPeriod(search, today = localToday()) {
   return {
-    as_of: isDate(search.as_of) ? search.as_of : today,
+    date: isDate(search.date) ? search.date : today,
     date_from: isDate(search.date_from) ? search.date_from : `${startYear(today)}-04-01`,
     date_to: isDate(search.date_to) ? search.date_to : today,
   };

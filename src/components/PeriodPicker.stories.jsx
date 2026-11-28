@@ -62,7 +62,7 @@ export const PhonePeriod = {
 /** An as-at date, for the trial balance and balance sheet: one date, no presets. */
 export const PhoneDate = {
   globals: phone,
-  args: { base: '/companies/cmp-1/reports/balance-sheet', as_of: '2026-11-27', date_from: undefined, date_to: undefined },
+  args: { base: '/companies/cmp-1/reports/balance-sheet', date: '2026-11-27', date_from: undefined, date_to: undefined },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByLabelText('As at')).toHaveValue('2026-11-27');

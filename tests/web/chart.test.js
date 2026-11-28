@@ -100,6 +100,14 @@ describe.each(DATABASES)('the chart of accounts, on %s', (database) => {
     expect(type_of('Profit & Loss A/c')).toBeNull();
   });
 
+  it('gives null, not an empty string, where a node has no value: no parent, no primary group, no GUID, no sort position', async () => {
+    expect(find(chart.tree, 'Current Liabilities')).toMatchObject({ parent: null, primary: 'Current Liabilities', sort_position: 30 });
+    expect(find(chart.tree, 'Profit & Loss A/c')).toMatchObject({ parent: null, primary: null, sort_position: null });
+    expect(find(chart.tree, 'Cash')).toMatchObject({ parent: 'Current Assets', sort_position: null });
+    expect(chart.tree.at(-1)).toMatchObject({ kind: 'ungrouped', guid: null, parent: null, primary: null });
+    expect(chart.rows.find((r) => r.name === 'Current Assets').parent).toBeNull();
+  });
+
   it.each([
     [{ is_revenue: 1, is_deemed_positive: 1 }, 'expense'],
     [{ is_revenue: 1, is_deemed_positive: 0 }, 'income'],

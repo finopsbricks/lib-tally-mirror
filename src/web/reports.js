@@ -108,10 +108,11 @@ const sumOf = (/** @type {ChartNode[]} */ nodes) => nodes.reduce((total, n) => t
 /**
  * The date the company's books start from: before it, a report shows only the openings.
  * @param {MirrorDb} db
- * @returns {Promise<string>}
+ * @returns {Promise<string|null>} null when Tally gave none
  */
 async function booksFrom(db) {
-  return String((await db.get('SELECT books_from FROM company'))?.books_from ?? '');
+  const books_from = (await db.get('SELECT books_from FROM company'))?.books_from;
+  return books_from ? String(books_from) : null;
 }
 
 /**
@@ -120,12 +121,12 @@ async function booksFrom(db) {
  * each financial year at zero: what they made before it is in Profit & Loss A/c.
  * @param {Books} books
  * @param {MirrorDb} db
- * @param {string} as_of
+ * @param {string} date
  */
-async function balancesAt(books, db, as_of) {
-  const year_start = financialYearStart(as_of);
+async function balancesAt(books, db, date) {
+  const year_start = financialYearStart(date);
   const before_year = await lineSums(db, books.posts, BEFORE_EVERYTHING, dayBefore(year_start));
-  const in_year = await lineSums(db, books.posts, year_start, as_of);
+  const in_year = await lineSums(db, books.posts, year_start, date);
   const revenue = books.ledgers.filter((l) => l.is_revenue);
   const sum = (/** @type {Map<string, {sum: number}>} */ sums, /** @type {Record<string, unknown>[]} */ ledgers) =>
     ledgers.reduce((total, l) => total + (sums.get(String(l.name))?.sum ?? 0), 0);
@@ -145,12 +146,12 @@ async function balancesAt(books, db, as_of) {
     const opening = Number(ledger.opening_balance_paise ?? 0) + (before_year.get(name)?.sum ?? 0);
     return { opening, closing: opening + (in_year.get(name)?.sum ?? 0), lines };
   };
-  return { year_start, tree: treeOf(books, figure), profit_and_loss: { guid: String(pl?.guid ?? ''), opening_paise: pl_opening, current_paise: pl_current } };
+  return { year_start, tree: treeOf(books, figure), profit_and_loss: { guid: pl ? String(pl.guid) : null, opening_paise: pl_opening, current_paise: pl_current } };
 }
 
 /**
  * @typedef {Object} TrialBalance
- * @property {string} as_of
+ * @property {string} date - the date it's at (the envelope's `as_of` is when the data was synced)
  * @property {string} year_start - the financial year the income and expense figures run from
  * @property {ChartNode[]} tree - primary groups in Tally's order, then Profit & Loss A/c; each
  *   node's closing is its balance (Tally's sign: negative is a debit), its opening the balance at
@@ -164,16 +165,16 @@ async function balancesAt(books, db, as_of) {
  * expense groups at the year's movement, Profit & Loss A/c with the years before. Debits equal
  * credits, since every voucher balances and the openings net to zero.
  * @param {MirrorDb} db
- * @param {{as_of: string}} options
- * @returns {Promise<TrialBalance & {books_from: string}>}
+ * @param {{date: string}} options
+ * @returns {Promise<TrialBalance & {books_from: string|null}>}
  */
-export async function readTrialBalance(db, { as_of }) {
-  const { year_start, tree } = await balancesAt(await readBooks(db), db, as_of);
+export async function readTrialBalance(db, { date }) {
+  const { year_start, tree } = await balancesAt(await readBooks(db), db, date);
   const nodes = prune(tree);
   // The rows shown, as Tally's Grand Total: each primary group's net in the column of its side.
   const balances = nodes.map((n) => n.closing_paise);
   return {
-    as_of,
+    date,
     year_start,
     tree: nodes,
     debit_paise: 0 - balances.filter((b) => b < 0).reduce((a, b) => a + b, 0),
@@ -184,12 +185,13 @@ export async function readTrialBalance(db, { as_of }) {
 
 /**
  * @typedef {Object} BalanceSheet
- * @property {string} as_of
+ * @property {string} date - the date it's at
  * @property {string} year_start
  * @property {ChartNode[]} liabilities - the liability primary groups, Capital Account among them (Tally has no equity)
  * @property {ChartNode[]} assets
- * @property {{guid: string, opening_paise: number, current_paise: number, closing_paise: number}} profit_and_loss -
- *   Profit & Loss A/c on the liabilities side: what it held at the year's start, and the year's profit to the date
+ * @property {{guid: string|null, opening_paise: number, current_paise: number, closing_paise: number}} profit_and_loss -
+ *   Profit & Loss A/c on the liabilities side: what it held at the year's start, and the year's profit to the date;
+ *   guid null when the company has no such ledger
  * @property {number} liabilities_paise - the side's total, credit positive
  * @property {number} assets_paise - the side's total, debit positive
  * @property {number} difference_paise - 0 when the sides agree
@@ -199,18 +201,18 @@ export async function readTrialBalance(db, { as_of }) {
  * The balance sheet at a date, in Tally's layout: Liabilities (with Capital Account and Profit
  * & Loss A/c) beside Assets.
  * @param {MirrorDb} db
- * @param {{as_of: string}} options
- * @returns {Promise<BalanceSheet & {books_from: string}>}
+ * @param {{date: string}} options
+ * @returns {Promise<BalanceSheet & {books_from: string|null}>}
  */
-export async function readBalanceSheet(db, { as_of }) {
-  const { year_start, tree, profit_and_loss } = await balancesAt(await readBooks(db), db, as_of);
+export async function readBalanceSheet(db, { date }) {
+  const { year_start, tree, profit_and_loss } = await balancesAt(await readBooks(db), db, date);
   const nodes = prune(tree);
   const liabilities = nodes.filter((n) => n.kind === 'group' && n.type === 'liability');
   const assets = nodes.filter((n) => n.kind === 'group' && n.type === 'asset');
   const pl = { ...profit_and_loss, closing_paise: profit_and_loss.opening_paise + profit_and_loss.current_paise };
   const liabilities_paise = sumOf(liabilities) + pl.closing_paise;
   const assets_paise = 0 - sumOf(assets);
-  return { as_of, year_start, liabilities, assets, profit_and_loss: pl, liabilities_paise, assets_paise, difference_paise: liabilities_paise - assets_paise, books_from: await booksFrom(db) };
+  return { date, year_start, liabilities, assets, profit_and_loss: pl, liabilities_paise, assets_paise, difference_paise: liabilities_paise - assets_paise, books_from: await booksFrom(db) };
 }
 
 /**
@@ -229,7 +231,7 @@ export async function readBalanceSheet(db, { as_of }) {
  * profit, then indirect incomes and expenses down to net profit.
  * @param {MirrorDb} db
  * @param {{from: string, to: string}} options
- * @returns {Promise<ProfitAndLoss & {books_from: string}>}
+ * @returns {Promise<ProfitAndLoss & {books_from: string|null}>}
  */
 export async function readProfitAndLoss(db, { from, to }) {
   const books = await readBooks(db);
@@ -286,7 +288,7 @@ export async function readProfitAndLoss(db, { from, to }) {
  * a payment split across expenses and TDS splits exactly. Transfers between cash and bank net out.
  * @param {MirrorDb} db
  * @param {{from: string, to: string}} options
- * @returns {Promise<CashFlow & {books_from: string}>}
+ * @returns {Promise<CashFlow & {books_from: string|null}>}
  */
 export async function readCashFlow(db, { from, to }) {
   const books = await readBooks(db);
@@ -334,11 +336,11 @@ export async function readCashFlow(db, { from, to }) {
     if (!moves_cash.has(String(line.guid)) || cash_names.has(name)) continue;
     const ledger = ledger_rows.get(name);
     const parent = String(ledger?.parent ?? '');
-    const group = groups.get(parent) ?? { group: parent ? { guid: group_guids.get(parent) ?? '', name: parent } : null, inflow_paise: 0, outflow_paise: 0, ledgers: [] };
+    const group = groups.get(parent) ?? { group: parent ? { guid: group_guids.get(parent) ?? null, name: parent } : null, inflow_paise: 0, outflow_paise: 0, ledgers: [] };
     groups.set(parent, group);
     let row = group.ledgers.find((r) => r.ledger.name === name);
     if (!row) {
-      row = { ledger: { guid: String(ledger?.guid ?? ''), name }, inflow_paise: 0, outflow_paise: 0 };
+      row = { ledger: { guid: ledger ? String(ledger.guid) : null, name }, inflow_paise: 0, outflow_paise: 0 };
       group.ledgers.push(row);
     }
     const amount = Number(line.amount_paise);

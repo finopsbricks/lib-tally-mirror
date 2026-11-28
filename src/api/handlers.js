@@ -117,8 +117,9 @@ export async function getVoucher(db, { guid = '' }) {
 }
 
 /**
- * A report's dates, as the local pages take them: `as_of`, or `date_from` and `date_to`; each
- * defaults as the pages do (today; the financial year to date). A value that isn't a date is refused.
+ * A report's dates, as the pages take them: `date`, or `date_from` and `date_to`; each defaults
+ * as the pages do (today; the financial year to date). A value that isn't a date is refused.
+ * `date` is the report's own date, not the envelope's `as_of` (when the data was synced).
  * @param {URLSearchParams} search
  * @param {string[]} keys
  * @returns {{period: ReturnType<typeof reportPeriod>}|{error: ReturnType<typeof fail>}}
@@ -131,16 +132,16 @@ function periodOf(search, keys) {
   return { period };
 }
 
-/** GET reports/trial-balance?as_of= @type {Handler} */
+/** GET reports/trial-balance?date= @type {Handler} */
 export async function getTrialBalance(db, { search }) {
-  const p = periodOf(search, ['as_of']);
-  return 'error' in p ? p.error : { data: await readTrialBalance(db, { as_of: p.period.as_of }) };
+  const p = periodOf(search, ['date']);
+  return 'error' in p ? p.error : { data: await readTrialBalance(db, { date: p.period.date }) };
 }
 
-/** GET reports/balance-sheet?as_of= @type {Handler} */
+/** GET reports/balance-sheet?date= @type {Handler} */
 export async function getBalanceSheet(db, { search }) {
-  const p = periodOf(search, ['as_of']);
-  return 'error' in p ? p.error : { data: await readBalanceSheet(db, { as_of: p.period.as_of }) };
+  const p = periodOf(search, ['date']);
+  return 'error' in p ? p.error : { data: await readBalanceSheet(db, { date: p.period.date }) };
 }
 
 /** GET reports/profit-loss?date_from=&date_to= @type {Handler} */

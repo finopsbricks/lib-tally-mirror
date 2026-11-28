@@ -217,7 +217,7 @@ export async function readCostCentre(db, centre_guid, { page = 1 } = {}) {
       date: String(a.date ?? ''),
       voucher_type: type_ref(a.voucher_type),
       voucher_number: String(a.voucher_number ?? ''),
-      ledger: a.ledger ? { guid: ledger?.guid ?? '', name: String(a.ledger) } : null,
+      ledger: a.ledger ? { guid: ledger?.guid ?? null, name: String(a.ledger) } : null,
       type: ledger?.type ?? null,
       amount_paise: Number(a.amount_paise),
       posts: posts(a),

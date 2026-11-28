@@ -12,7 +12,7 @@ import { nonPostingVoucherTypes } from '../books.js';
 /** Rows per page in every list. */
 export const PAGE_SIZE = 100;
 
-/** @typedef {{guid: string, name: string}} Ref */
+/** @typedef {{guid: string|null, name: string}} Ref - a master by name; guid null when the name isn't among the mirror's masters */
 
 /**
  * One company's mirror, as the readers read it: db/sqlite.js gives one over a company file,
@@ -44,7 +44,7 @@ export async function postsTest(db) {
  */
 export async function refsOf(db, table) {
   const guids = new Map((await db.query(`SELECT name, guid FROM ${table}`)).map((r) => [String(r.name), String(r.guid)]));
-  return (name) => (name === null || name === undefined || name === '' ? null : { guid: guids.get(String(name)) ?? '', name: String(name) });
+  return (name) => (name === null || name === undefined || name === '' ? null : { guid: guids.get(String(name)) ?? null, name: String(name) });
 }
 
 /**

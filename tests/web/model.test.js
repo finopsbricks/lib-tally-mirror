@@ -1,10 +1,27 @@
 import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
-import { formatGroup, formatVoucherType, readCompany, readMasterObject, readMasterObjects, withLedgerEntries } from '../../src/web/model.js';
+import { formatGroup, formatLedger, formatVoucherType, readCompany, readMasterObject, readMasterObjects, withLedgerEntries } from '../../src/web/model.js';
 import { DATABASES, testMirrors } from '../helpers/mirrors.js';
+import { MIRROR_TABLES } from '../../src/shape/schema.js';
 import { DEMO_COMPANY_GUID, demoMirror } from '../fixtures/demoCompany.js';
 
 const mirrors = testMirrors('model');
-beforeAll(() => mirrors.write(demoMirror()));
+/** One export sale in dollars: $100 at ₹83. */
+const FOREX_MIRROR = {
+  tables: MIRROR_TABLES,
+  rows: {
+    trn_voucher: [{ guid: 'fx-1', date: '2026-05-01', voucher_type: 'Sales', voucher_number: '1', is_accounting_voucher: 1 }],
+    trn_accounting: [
+      { guid: 'fx-1', line: 1, ledger: 'Acme Inc', amount: -8300, amount_forex: -100, currency: '$' },
+      { guid: 'fx-1', line: 2, ledger: 'Export Sales', amount: 8300, amount_forex: 100, currency: '$' },
+    ],
+  },
+  info: { guid: 'cmp-forex', name: 'Forex Co', books_from: '2026-04-01', last_voucher_date: '2026-05-01', alter_id_master: 1, alter_id_transaction: 1 },
+  sync: { run_id: 1, synced_at: '2026-05-02T00:00:00Z', tie_out: null },
+};
+beforeAll(async () => {
+  await mirrors.write(demoMirror());
+  await mirrors.write(FOREX_MIRROR);
+});
 afterAll(() => mirrors.close());
 
 describe('the data model', () => {
@@ -23,6 +40,11 @@ describe('the data model', () => {
         affects_gross_profit: true,
         sort_position: 40,
       });
+    });
+
+    it("makes a ledger's credit period null when Tally has none (its $$Number gives 0)", () => {
+      expect(formatLedger({ guid: 'l1', name: 'Cash', bill_credit_period: 0 }, []).bill_credit_period).toBeNull();
+      expect(formatLedger({ guid: 'l2', name: 'Acme', bill_credit_period: 30 }, []).bill_credit_period).toBe(30);
     });
 
     it('reads booleans the way another database gives them too', () => {
@@ -55,6 +77,19 @@ describe('the data model', () => {
       expect(acme.opening_bills).toEqual([{ name: 'OB-1', bill_date: '2026-03-20', due_date: '2026-04-19', opening_balance_paise: 2000000, is_advance: false }]);
       expect((await read((db) => readMasterObject(db, 'ledgers', 'demo-l-sales'))).opening_bills).toEqual([]);
       expect(await read((db) => readMasterObject(db, 'groups', 'nope'))).toBeNull();
+    });
+
+    it('gives a rupee entry no forex value, and a foreign-currency entry its own', async () => {
+      const [voucher] = await read(async (db) => withLedgerEntries(db, [await db.get('SELECT * FROM trn_voucher WHERE guid = ?', ['demo-v-payment-1'])]));
+      expect(voucher.ledger_entries.map((e) => [e.amount_paise, e.amount_forex_paise, e.currency])).toEqual([
+        [-7000000, null, '₹'],
+        [7000000, null, '₹'],
+      ]);
+      const forex = await mirrors.read(database, 'cmp-forex', async (db) => withLedgerEntries(db, await db.query('SELECT * FROM trn_voucher')));
+      expect(forex[0].ledger_entries.map((e) => [e.ledger, e.amount_paise, e.amount_forex_paise, e.currency])).toEqual([
+        ['Acme Inc', -830000, -10000, '$'],
+        ['Export Sales', 830000, 10000, '$'],
+      ]);
     });
 
     it('gives the company, and what it is as of', async () => {

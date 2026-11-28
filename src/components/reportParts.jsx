@@ -15,19 +15,19 @@ import { financialYearPresets } from '../web/period.js';
 /**
  * The date or period a report is for, as the Ledger app's picker: an as-at date, or a from-to
  * range with the financial year's quarters and the whole year as presets. It lives in the URL
- * (as_of, or date_from and date_to); Show submits the dates, a preset is a link.
- * @param {{base: string, as_of?: string, date_from?: string, date_to?: string}} props - `base` is
- *   the report's path; pass `as_of` for a date, `date_from` and `date_to` for a period
+ * (date, or date_from and date_to); Show submits the dates, a preset is a link.
+ * @param {{base: string, date?: string, date_from?: string, date_to?: string}} props - `base` is
+ *   the report's path; pass `date` for a date, `date_from` and `date_to` for a period
  */
-export function PeriodPicker({ base, as_of, date_from, date_to }) {
+export function PeriodPicker({ base, date, date_from, date_to }) {
   const field = 'flex flex-col gap-1 text-sm text-muted-foreground';
-  if (as_of !== undefined) {
+  if (date !== undefined) {
     return (
       <form method="get" action={base} aria-label="Date" className="flex flex-wrap items-end gap-2">
         <label className={field}>
           As at
           {/* Keyed by the value, so a link to another date resets it. */}
-          <Input key={as_of} type="date" name="as_of" defaultValue={as_of} required className="w-44" />
+          <Input key={date} type="date" name="date" defaultValue={date} required className="w-44" />
         </label>
         <Button type="submit" variant="outline">
           Show
@@ -70,7 +70,7 @@ export function PeriodPicker({ base, as_of, date_from, date_to }) {
 /**
  * Says the books start later than the date or period asked for, so the figures before that
  * date are only the opening balances. Nothing when they don't.
- * @param {{books_from: string, from: string}} props - `from` is the as-at date or the period's start
+ * @param {{books_from: string|null, from: string}} props - `from` is the report's date or the period's start
  */
 export function BooksFromNote({ books_from, from }) {
   if (!books_from || from >= books_from) return null;

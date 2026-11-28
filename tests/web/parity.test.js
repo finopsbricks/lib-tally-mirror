@@ -42,8 +42,8 @@ const READS = [
   ['readCostCentre', (db) => readCostCentre(db, 'demo-c-mumbai')],
   ['readMasterObjects ledgers', (db) => readMasterObjects(db, 'ledgers', { page: 1, limit: 100 })],
   ['readMasterObject group', (db) => readMasterObject(db, 'groups', 'demo-g-sundry-creditors')],
-  ['readTrialBalance', (db) => readTrialBalance(db, { as_of: '2026-06-30' })],
-  ['readBalanceSheet', (db) => readBalanceSheet(db, { as_of: '2026-05-15' })],
+  ['readTrialBalance', (db) => readTrialBalance(db, { date: '2026-06-30' })],
+  ['readBalanceSheet', (db) => readBalanceSheet(db, { date: '2026-05-15' })],
   ['readProfitAndLoss', (db) => readProfitAndLoss(db, { from: '2026-04-01', to: '2026-06-30' })],
   ['readCashFlow', (db) => readCashFlow(db, { from: '2026-04-01', to: '2026-06-30' })],
 ];

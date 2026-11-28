@@ -20,16 +20,16 @@ export const UNGROUPED = 'Ungrouped';
 /**
  * @typedef {Object} ChartNode
  * @property {'group'|'ledger'|'ungrouped'} kind
- * @property {string} guid - Tally's GUID; '' for the ungrouped node
+ * @property {string|null} guid - Tally's GUID; null for the ungrouped node
  * @property {string} name
- * @property {string} parent - the parent group's name; '' for a primary group and Profit & Loss A/c
+ * @property {string|null} parent - the parent group's name, as Tally has it; null for a primary group and Profit & Loss A/c
  * @property {AccountType|null} type - from the primary group; null for Profit & Loss A/c and the ungrouped
- * @property {string} primary - the primary group's name; '' when there is none
+ * @property {string|null} primary - the primary group's name; null when there is none
  * @property {number} opening_paise - Tally's sign: negative is a debit
  * @property {number} closing_paise
  * @property {number} lines - trn_accounting rows
  * @property {number} ledgers - ledgers at and under this node (1 for a ledger)
- * @property {number} sort_position - Tally's order of groups; 0 for a ledger
+ * @property {number|null} sort_position - Tally's order of groups; null for a ledger and the ungrouped node
  * @property {ChartNode[]} children - groups in Tally's order, then ledgers by name
  */
 
@@ -38,7 +38,7 @@ export const UNGROUPED = 'Ungrouped';
  * @property {'group'|'ledger'} kind
  * @property {string} guid
  * @property {string} name
- * @property {string} parent
+ * @property {string|null} parent - null for a primary group and Profit & Loss A/c
  * @property {AccountType|null} type
  * @property {number} opening_paise
  * @property {number} closing_paise
@@ -71,13 +71,13 @@ export function groupType(group) {
  * @param {Partial<ChartNode> & {kind: ChartNode['kind'], name: string}} fields
  * @returns {ChartNode}
  */
-const node = (fields) => ({ guid: '', parent: '', type: null, primary: '', opening_paise: 0, closing_paise: 0, lines: 0, ledgers: 0, sort_position: 0, children: [], ...fields });
+const node = (fields) => ({ guid: null, parent: null, type: null, primary: null, opening_paise: 0, closing_paise: 0, lines: 0, ledgers: 0, sort_position: null, children: [], ...fields });
 
 /**
  * Sets each node's type and primary group from the top down, then sums figures from the bottom up.
  * @param {ChartNode} current
  * @param {AccountType|null} type
- * @param {string} primary
+ * @param {string|null} primary
  */
 function settle(current, type, primary) {
   current.type = type;
@@ -92,7 +92,7 @@ function settle(current, type, primary) {
   }
   current.children.sort((a, b) => {
     if ((a.kind === 'ledger') !== (b.kind === 'ledger')) return a.kind === 'ledger' ? 1 : -1;
-    return a.sort_position - b.sort_position || a.name.localeCompare(b.name);
+    return (a.sort_position ?? 0) - (b.sort_position ?? 0) || a.name.localeCompare(b.name);
   });
 }
 
@@ -109,7 +109,7 @@ export function buildChart({ groups, ledgers, lines }) {
   const group_nodes = new Map();
   for (const group of groups) {
     const name = String(group.name);
-    group_nodes.set(name, node({ kind: 'group', guid: String(group.guid ?? ''), name, parent: String(group.parent ?? ''), sort_position: Number(group.sort_position ?? 0) }));
+    group_nodes.set(name, node({ kind: 'group', guid: String(group.guid), name, parent: group.parent ? String(group.parent) : null, sort_position: Number(group.sort_position ?? 0) }));
   }
   const ungrouped = node({ kind: 'ungrouped', name: UNGROUPED });
   /** @type {ChartNode[]} */
@@ -126,9 +126,9 @@ export function buildChart({ groups, ledgers, lines }) {
     const name = String(ledger.name);
     return node({
       kind: 'ledger',
-      guid: String(ledger.guid ?? ''),
+      guid: String(ledger.guid),
       name,
-      parent: String(ledger.parent ?? ''),
+      parent: ledger.parent ? String(ledger.parent) : null,
       opening_paise: Number(ledger.opening_balance_paise ?? 0),
       closing_paise: Number(ledger.closing_balance_paise ?? 0),
       lines: lines.get(name) ?? 0,
@@ -136,7 +136,7 @@ export function buildChart({ groups, ledgers, lines }) {
     });
   });
   for (const ledger of ledger_nodes) {
-    const group = group_nodes.get(ledger.parent);
+    const group = ledger.parent === null ? undefined : group_nodes.get(ledger.parent);
     if (group) group.children.push(ledger);
     else if (ledger.name === PROFIT_AND_LOSS && !ledger.parent) top_ledgers.push(ledger);
     else ungrouped.children.push(ledger);
@@ -144,14 +144,14 @@ export function buildChart({ groups, ledgers, lines }) {
 
   const group_rows = new Map(groups.map((g) => [String(g.name), g]));
   for (const primary of primaries) settle(primary, groupType(/** @type {Record<string, unknown>} */ (group_rows.get(primary.name))), primary.name);
-  settle(ungrouped, null, '');
+  settle(ungrouped, null, null);
   const type_rank = (/** @type {ChartNode} */ n) => TYPE_ORDER.indexOf(/** @type {AccountType} */ (n.type));
-  primaries.sort((a, b) => type_rank(a) - type_rank(b) || a.sort_position - b.sort_position || a.name.localeCompare(b.name));
+  primaries.sort((a, b) => type_rank(a) - type_rank(b) || (a.sort_position ?? 0) - (b.sort_position ?? 0) || a.name.localeCompare(b.name));
   const tree = [...primaries, ...top_ledgers, ...(ungrouped.children.length ? [ungrouped] : [])];
 
   /** @type {ChartRow[]} */
   const rows = [...group_nodes.values(), ...ledger_nodes]
-    .map(({ kind, guid, name, parent, type, opening_paise, closing_paise, lines: line_count }) => ({ kind: /** @type {'group'|'ledger'} */ (kind), guid, name, parent, type, opening_paise, closing_paise, lines: line_count }))
+    .map(({ kind, guid, name, parent, type, opening_paise, closing_paise, lines: line_count }) => ({ kind: /** @type {'group'|'ledger'} */ (kind), guid: /** @type {string} */ (guid), name, parent, type, opening_paise, closing_paise, lines: line_count }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const revenue = new Set(ledgers.filter((l) => l.is_revenue).map((l) => String(l.name)));

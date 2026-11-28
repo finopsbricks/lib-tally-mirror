@@ -89,7 +89,8 @@ describe.each(DATABASES)('reports, on %s', (database) => {
 
   describe('trial balance', () => {
     it("takes this year's income and expenses, carries last year's profit in Profit & Loss A/c, and agrees", async () => {
-      const tb = await read(readTrialBalance, { as_of: '2025-04-30' });
+      const tb = await read(readTrialBalance, { date: '2025-04-30' });
+      expect(tb.date).toBe('2025-04-30');
       expect(tb.year_start).toBe('2025-04-01');
       expect(tb.books_from).toBe('2025-03-01');
       // Sales had 300 in March, last year: nothing this year to 30 April, so it is left out.
@@ -106,7 +107,7 @@ describe.each(DATABASES)('reports, on %s', (database) => {
     });
 
     it('opens each group to its ledgers', async () => {
-      const tb = await read(readTrialBalance, { as_of: '2025-04-30' });
+      const tb = await read(readTrialBalance, { date: '2025-04-30' });
       const assets = tb.tree.find((n) => n.name === 'Current Assets');
       expect(assets.children.map((g) => [g.name, g.children.map((l) => [l.name, l.closing_paise / 100])])).toEqual([
         ['Bank Accounts', [['HDFC Bank', -1235]]],
@@ -117,7 +118,7 @@ describe.each(DATABASES)('reports, on %s', (database) => {
 
   describe('balance sheet', () => {
     it("puts Capital Account and Profit & Loss A/c on the liabilities side, with the year's profit to the date, and balances", async () => {
-      const bs = await read(readBalanceSheet, { as_of: '2025-04-30' });
+      const bs = await read(readBalanceSheet, { date: '2025-04-30' });
       expect(names(bs.liabilities)).toEqual([['Capital Account', 1000], ['Current Liabilities', 105]]);
       expect(names(bs.assets)).toEqual([['Current Assets', -1255]]);
       expect(bs.profit_and_loss).toEqual({ guid: 'l:Profit & Loss A/c', opening_paise: 30000, current_paise: -15000, closing_paise: 15000 });
@@ -127,7 +128,7 @@ describe.each(DATABASES)('reports, on %s', (database) => {
     });
 
     it("at the last voucher, Profit & Loss A/c is Tally's closing", async () => {
-      expect((await read(readBalanceSheet, { as_of: '2025-05-01' })).profit_and_loss.closing_paise).toBe(35000);
+      expect((await read(readBalanceSheet, { date: '2025-05-01' })).profit_and_loss.closing_paise).toBe(35000);
     });
   });
 
@@ -159,6 +160,6 @@ describe.each(DATABASES)('reports, on %s', (database) => {
   });
 
   it('is null for a company with no mirror', async () => {
-    expect(await mirrors.read(database, 'no-such-company', (db) => readTrialBalance(db, { as_of: '2025-04-30' }))).toBeNull();
+    expect(await mirrors.read(database, 'no-such-company', (db) => readTrialBalance(db, { date: '2025-04-30' }))).toBeNull();
   });
 });

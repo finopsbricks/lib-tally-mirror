@@ -119,6 +119,13 @@ const VOUCHER_FIELDS = {
   is_order_voucher: 'boolean',
 };
 
+/**
+ * The company's own currency, as Tally's `$$Currency` gives it on a rupee amount. Tally's forex
+ * value of a rupee amount is the amount itself (definitions.yaml's `amount_forex`), and the
+ * loader stores 0 where Tally gives none: either way, a rupee entry has no forex value.
+ */
+export const BASE_CURRENCY = '₹';
+
 /** @type {Record<string, FieldType>} */
 const LEDGER_ENTRY_FIELDS = { ledger: 'text', amount_paise: 'integer', amount_forex_paise: 'integer', currency: 'text', is_deemed_positive: 'boolean', is_party_ledger: 'boolean' };
 
@@ -234,7 +241,7 @@ const BANK_ALLOCATION_FIELDS = {
  * @typedef {Object} LedgerEntry
  * @property {string|null} ledger
  * @property {number|null} amount_paise
- * @property {number|null} amount_forex_paise
+ * @property {number|null} amount_forex_paise - the amount in its foreign currency; null on a rupee entry
  * @property {string|null} currency
  * @property {boolean|null} is_deemed_positive
  * @property {boolean|null} is_party_ledger
@@ -275,7 +282,13 @@ export const formatGroup = (row) => /** @type {Group} */ (pick(row, GROUP_FIELDS
  * @param {Record<string, unknown>[]} opening_bills - its mst_opening_bill_allocation rows
  * @returns {Ledger}
  */
-export const formatLedger = (row, opening_bills) => /** @type {Ledger} */ ({ ...pick(row, LEDGER_FIELDS), opening_bills: opening_bills.map((b) => pick(b, OPENING_BILL_FIELDS)) });
+export const formatLedger = (row, opening_bills) =>
+  /** @type {Ledger} */ ({
+    ...pick(row, LEDGER_FIELDS),
+    // Tally's $$Number of an empty credit period is 0: none set.
+    bill_credit_period: Number(row.bill_credit_period) || null,
+    opening_bills: opening_bills.map((b) => pick(b, OPENING_BILL_FIELDS)),
+  });
 
 /** @param {Record<string, unknown>} row @returns {VoucherType} */
 export const formatVoucherType = (row) => /** @type {VoucherType} */ (pick(row, VOUCHER_TYPE_FIELDS));
@@ -295,6 +308,7 @@ export const formatCostCentre = (row) => /** @type {CostCentre} */ (pick(row, CO
 function formatLedgerEntry(row, { bills, bank, cost_centres }) {
   return /** @type {LedgerEntry} */ ({
     ...pick(row, LEDGER_ENTRY_FIELDS),
+    ...(!row.currency || row.currency === BASE_CURRENCY ? { amount_forex_paise: null } : {}),
     bill_allocations: bills.map((b) => pick(b, BILL_ALLOCATION_FIELDS)),
     bank_allocations: bank.map((b) => pick(b, BANK_ALLOCATION_FIELDS)),
     // The category isn't pulled yet (the spec's Phase 2): null until it is.

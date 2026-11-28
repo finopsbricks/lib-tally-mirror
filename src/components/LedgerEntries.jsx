@@ -95,7 +95,7 @@ export default function LedgerEntries({ entries, company_href }) {
 
 /** @param {{entry: LedgerEntry, company_href: string}} props */
 function VoucherLink({ entry, company_href }) {
-  const label = `${entry.voucher_type} ${entry.voucher_number || '(no number)'}`;
+  const label = `${entry.voucher_type ?? ''} ${entry.voucher_number || '(no number)'}`.trim();
   return <TextLink href={`${company_href}/vouchers/${encodeURIComponent(entry.voucher_guid)}`}>{label}</TextLink>;
 }
 

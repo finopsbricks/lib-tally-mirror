@@ -8,7 +8,9 @@
 //     same expected answers on each
 //   - with MIRROR_API_URL set, any running mirror over HTTP: the company's API base, e.g.
 //     http://127.0.0.1:7780/api/v1/companies/demo-traders-guid locally, or the cloud's
-//     https://<host>/api/v1 (with MIRROR_API_KEY and MIRROR_API_SECRET for its api-key headers)
+//     https://<host>/api/v1 (with MIRROR_API_KEY and MIRROR_API_SECRET for its api-key headers).
+//     MIRROR_COMPANY_PATH is the company resource's path under that base: '' (the default) for
+//     the local mirror, whose base is the company; '/company' for the cloud.
 
 import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
 import * as handlers from '../../src/api/handlers.js';
@@ -16,6 +18,8 @@ import { DATABASES, testMirrors } from '../helpers/mirrors.js';
 import { DEMO_COMPANY_GUID, DEMO_COMPANY_NAME, DEMO_SYNCED_AT, demoMirror } from '../fixtures/demoCompany.js';
 
 const REMOTE = process.env.MIRROR_API_URL ?? '';
+/** The company resource, under the base: the base itself locally, `/company` on the cloud. */
+const COMPANY = REMOTE ? (process.env.MIRROR_COMPANY_PATH ?? '') : '';
 
 /** A company's resources and the handler that answers each, with whether the path ends in an object's GUID. */
 const ROUTES = [
@@ -84,7 +88,7 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
   describe('the mirror API contract', () => {
     describe('every answer', () => {
       it.each([
-        '',
+        COMPANY,
         '/groups',
         '/groups/demo-g-current-assets',
         '/ledgers',
@@ -95,8 +99,8 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
         '/chart',
         '/vouchers',
         '/vouchers/demo-v-payment-1',
-        '/reports/trial-balance?as_of=2026-06-30',
-        '/reports/balance-sheet?as_of=2026-06-30',
+        '/reports/trial-balance?date=2026-06-30',
+        '/reports/balance-sheet?date=2026-06-30',
         '/reports/profit-loss?date_from=2026-04-01&date_to=2026-06-30',
         '/reports/cash-flow?date_from=2026-04-01&date_to=2026-06-30',
       ])('%s carries data and as_of: when it was synced, and whether it tied out', async (resource) => {
@@ -109,7 +113,7 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
 
     describe('company', () => {
       it('gives the company and its health', async () => {
-        const { body } = await api('');
+        const { body } = await api(COMPANY);
         expect(body.data.company).toEqual({ guid: DEMO_COMPANY_GUID, name: DEMO_COMPANY_NAME, books_from: '2026-04-01', last_voucher_date: '2026-06-10' });
         expect(body.data.health).toEqual(expect.any(Object));
       });
@@ -192,6 +196,8 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
           opening_bills: [{ name: 'OB-1', bill_date: '2026-03-20', due_date: '2026-04-19', opening_balance_paise: 2000000, is_advance: false }],
         });
         expect(body.data.find((l) => l.name === 'Profit & Loss A/c').parent).toBeNull();
+        // Tally gives no credit period as 0: none.
+        expect(body.data.find((l) => l.name === 'Cash').bill_credit_period).toBeNull();
       });
 
       it('gives one ledger with its entries, oldest first, and a running balance over what reaches the books', async () => {
@@ -237,6 +243,15 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
           ['Profit & Loss A/c', null],
         ]);
       });
+
+      it('gives null where a node has no value: no parent, no primary group, no sort position', async () => {
+        const { body } = await api('/chart');
+        const capital = body.data.tree[0];
+        expect(capital).toMatchObject({ kind: 'group', name: 'Capital Account', parent: null, primary: 'Capital Account' });
+        expect(capital.children[0]).toMatchObject({ kind: 'ledger', parent: 'Capital Account', sort_position: null });
+        expect(body.data.tree.at(-1)).toMatchObject({ kind: 'ledger', name: 'Profit & Loss A/c', parent: null, primary: null });
+        expect(body.data.rows.find((r) => r.name === 'Current Assets').parent).toBeNull();
+      });
     });
 
     describe('vouchers', () => {
@@ -262,7 +277,7 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
             {
               ledger: 'Acme Logistics',
               amount_paise: -7000000,
-              amount_forex_paise: 0,
+              amount_forex_paise: null,
               currency: '₹',
               is_deemed_positive: true,
               is_party_ledger: true,
@@ -276,7 +291,7 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
             {
               ledger: 'HDFC Current A/c',
               amount_paise: 7000000,
-              amount_forex_paise: 0,
+              amount_forex_paise: null,
               currency: '₹',
               is_deemed_positive: false,
               is_party_ledger: false,
@@ -342,14 +357,17 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
 
     describe('reports', () => {
       it('gives the trial balance at a date, its debits equal to its credits', async () => {
-        const { body } = await api('/reports/trial-balance?as_of=2026-06-30');
-        expect(body.data.as_of).toBe('2026-06-30');
+        const { body } = await api('/reports/trial-balance?date=2026-06-30');
+        expect(body.data.date).toBe('2026-06-30');
+        expect(body.data.as_of).toBeUndefined();
+        expect(body.data.tree[0].parent).toBeNull();
         expect(body.data.debit_paise).toBe(111850000);
         expect(body.data.credit_paise).toBe(111850000);
       });
 
       it('gives the balance sheet at a date, its sides agreeing', async () => {
-        const { body } = await api('/reports/balance-sheet?as_of=2026-06-30');
+        const { body } = await api('/reports/balance-sheet?date=2026-06-30');
+        expect(body.data.date).toBe('2026-06-30');
         expect(body.data.difference_paise).toBe(0);
         expect(body.data.assets.map((n) => n.name)).toEqual(['Current Assets']);
       });
@@ -379,7 +397,7 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
       it.each([
         ['/vouchers?date_from=2026-02-30', 'date_from expects a date in YYYY-MM-DD form'],
         ['/vouchers?date_from=2026-05-01&date_to=2026-04-01', 'date_from must be on or before date_to'],
-        ['/reports/trial-balance?as_of=yesterday', 'as_of expects a date in YYYY-MM-DD form'],
+        ['/reports/trial-balance?date=yesterday', 'date expects a date in YYYY-MM-DD form'],
         ['/reports/cash-flow?date_from=2026-06-30&date_to=2026-04-01', 'date_from must be on or before date_to'],
       ])('%s is 400 VALIDATION_ERROR', async (resource, message) => {
         expect(await api(resource)).toEqual({ status: 400, body: { error: { code: 'VALIDATION_ERROR', message } } });

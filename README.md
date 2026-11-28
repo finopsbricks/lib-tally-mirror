@@ -8,7 +8,7 @@
 Private. Taken by tag, like `@fob/lib-ui`:
 
 ```json
-"@fob/lib-tally-mirror": "github:finopsbricks/lib-tally-mirror#v0.1.1"
+"@fob/lib-tally-mirror": "github:finopsbricks/lib-tally-mirror#v0.2.0"
 ```
 
 The components need the app's `react`, `next` and `@fob/lib-ui` (in `transpilePackages`, with an `@source` for each package's `src` in the app's CSS); the cloud's binding needs `pg`, an optional peer. `react`, `next` and `@fob/lib-ui` aren't peer dependencies on purpose: tally-sync bundles this package into its npm tarball, and npm takes whatever a bundled package depends on, peers too, as part of the bundle, so it would install them empty.
@@ -54,6 +54,21 @@ npm run storybook:test:ci
 ```
 
 The tests create and drop a scratch database, `lib_tally_mirror_test`, on the local server as the current user, or on `TEST_PG_URL` (a server URL without a database, e.g. `postgres://postgres:postgres@localhost:5432`).
+
+### The contract suite against a running mirror
+
+`tests/contract/mirrorApi.contract.test.js` checks the API's answers for the demo company (`tests/fixtures/demoCompany.js`). By default it calls the handlers in process, on SQLite and Postgres. Pointed at a running mirror that holds the demo company, it checks that mirror over HTTP:
+
+| Variable | What |
+|----------|------|
+| `MIRROR_API_URL` | the company's API base: `http://127.0.0.1:7780/api/v1/companies/demo-traders-guid` for the local mirror, `https://<host>/api/v1` for the cloud. Unset: the handlers in process |
+| `MIRROR_COMPANY_PATH` | the company resource's path under the base: `''` (the default) for the local mirror, whose base is the company; `/company` for the cloud |
+| `MIRROR_API_KEY`, `MIRROR_API_SECRET` | the cloud's `api-key` and `api-secret` headers; unset, none are sent |
+
+```
+MIRROR_API_URL=http://127.0.0.1:7780/api/v1/companies/demo-traders-guid npm test -- tests/contract
+MIRROR_API_URL=https://<host>/api/v1 MIRROR_COMPANY_PATH=/company MIRROR_API_KEY=… MIRROR_API_SECRET=… npm test -- tests/contract
+```
 
 ## Release
 
