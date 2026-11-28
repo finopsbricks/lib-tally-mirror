@@ -339,11 +339,11 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
         });
       });
 
-      it('puts cost-centre allocations inside their entry, with the category null until it is pulled', async () => {
+      it('puts cost-centre allocations inside their entry, each with its category', async () => {
         const { body } = await api('/vouchers/demo-v-payment-2');
         expect(body.data.ledger_entries[0].cost_centre_allocations).toEqual([
-          { category: null, cost_centre: 'Mumbai', amount_paise: -200000 },
-          { category: null, cost_centre: 'Delhi', amount_paise: -117400 },
+          { category: 'Primary Cost Category', cost_centre: 'Mumbai', amount_paise: -200000 },
+          { category: 'Primary Cost Category', cost_centre: 'Delhi', amount_paise: -117400 },
         ]);
       });
 

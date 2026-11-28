@@ -1,7 +1,7 @@
 {
   "name": "@fob/lib-tally-mirror",
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The Tally mirror's shape, readers, API handlers and page components, shared by the local mirror (tally-sync, SQLite) and the cloud mirror (tally.finopsbricks.com, Postgres)",
   "engines": {
     "node": ">=22.13"

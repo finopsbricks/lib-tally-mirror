@@ -12,9 +12,11 @@
 #   party_gstin; trn_accounting is_deemed_positive, is_party_ledger; trn_bank
 #   transfer_mode, utr, payment_favouring, bank_status.
 # - The `line` columns (from: line) are ours: the ledger line a row sits on.
-# - Not yet: trn_cost_centre's category. It needs the CategoryAllocations.CostCentreAllocations
-#   path, and a probe of that path on 2026-11-28 left Tally unresponsive; try it on a small
-#   window first.
+# - trn_cost_centre walks Voucher.AllLedgerEntries.CategoryAllocations.CostCentreAllocations
+#   (upstream: Voucher.AllLedgerEntries.CostCentreAllocations) and adds category (..Category, the
+#   category allocation the cost centre sits in): the category Tally stored on the voucher,
+#   which can differ from the cost centre master's. Probed on 2026-11-28: the same rows as the
+#   three-level walk, in the same time.
 #
 # Each table: a Tally collection (dotted path for sub-collections), the fetch list,
 # filters, and one TDL field expression per column. Field types: text, logical, date,
@@ -400,7 +402,7 @@ transaction:
           field: BankManualStatus
           type: text
     - name: trn_cost_centre
-      collection: Voucher.AllLedgerEntries.CostCentreAllocations
+      collection: Voucher.AllLedgerEntries.CategoryAllocations.CostCentreAllocations
       nature: Derived
       fetch:
         - AllLedgerEntries
@@ -417,6 +419,9 @@ transaction:
           type: integer
         - name: ledger
           field: LedgerName
+          type: text
+        - name: category
+          field: ..Category
           type: text
         - name: cost_centre
           field: Name

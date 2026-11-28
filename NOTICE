@@ -11,7 +11,8 @@ Copyright (c) 2021 Dhananjay Gokhale:
 
 - src/shape/definitions.yaml (moved here from tally-sync's src/tally/) is
   derived from its tally-export-config.yaml: trimmed to the accounting tables,
-  with columns renamed and fields added (its header lists the changes). The
+  with columns renamed, fields added and one collection path changed (its
+  header lists the changes). The
   tables generated from it (src/shape/tables.js, sql/postgres.sql) carry its
   table and column structure.
 

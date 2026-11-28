@@ -100,7 +100,7 @@ const VOUCHER_TYPES = [
  * @property {number} amount - rupees, negative is a debit
  * @property {{name: string|null, bill_type: string, amount: number, due_date?: string}[]} [bills]
  * @property {Record<string, unknown>[]} [bank]
- * @property {{cost_centre: string, amount: number}[]} [cost_centres]
+ * @property {{category: string, cost_centre: string, amount: number}[]} [cost_centres]
  */
 
 /** @type {{guid: string, alter_id: number, date: string, voucher_type: string, voucher_number: string, party_ledger?: string, narration?: string, reference_number?: string, reference_date?: string, is_invoice?: number, lines: DemoLine[]}[]} */
@@ -195,8 +195,8 @@ const VOUCHERS = [
         ledger: 'Courier Charges',
         amount: -3174,
         cost_centres: [
-          { cost_centre: 'Mumbai', amount: -2000 },
-          { cost_centre: 'Delhi', amount: -1174 },
+          { category: 'Primary Cost Category', cost_centre: 'Mumbai', amount: -2000 },
+          { category: 'Primary Cost Category', cost_centre: 'Delhi', amount: -1174 },
         ],
       },
       { ledger: 'Cash', amount: 3174 },
@@ -210,7 +210,7 @@ const VOUCHERS = [
     voucher_number: '1',
     narration: 'Courier charges billed by Acme',
     lines: [
-      { ledger: 'Courier Charges', amount: -500, cost_centres: [{ cost_centre: 'Andheri', amount: -500 }] },
+      { ledger: 'Courier Charges', amount: -500, cost_centres: [{ category: 'Primary Cost Category', cost_centre: 'Andheri', amount: -500 }] },
       { ledger: 'Acme Logistics', amount: 500, bills: [{ name: null, bill_type: 'On Account', amount: 500 }] },
     ],
   },

@@ -12,7 +12,7 @@ export { MIRROR_TABLES };
  * The shape of a company file, stored as SQLite's user_version, and of the cloud's tables. Raise
  * it whenever the tables or columns change, so a reader knows which shape it has after an upgrade.
  */
-export const MIRROR_SCHEMA_VERSION = 5;
+export const MIRROR_SCHEMA_VERSION = 6;
 
 /**
  * A column's type: a definitions field type, or one of the company table's own.

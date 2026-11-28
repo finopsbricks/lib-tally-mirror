@@ -31,8 +31,8 @@ beforeAll(() =>
         { guid: 'v1', line: 3, ledger: 'Sales', amount: 200 },
       ],
       trn_cost_centre: [
-        { guid: 'v1', line: 2, ledger: 'Sales', cost_centre: 'North', amount: 100 },
-        { guid: 'v1', line: 3, ledger: 'Sales', cost_centre: 'South', amount: 200 },
+        { guid: 'v1', line: 2, ledger: 'Sales', category: 'Regions', cost_centre: 'North', amount: 100 },
+        { guid: 'v1', line: 3, ledger: 'Sales', category: 'Regions', cost_centre: 'South', amount: 200 },
       ],
     },
     info: { guid, name: 'Refs Co', books_from: '2025-04-01', last_voucher_date: '2025-04-30', alter_id_master: 1, alter_id_transaction: 1 },
@@ -52,8 +52,8 @@ describe.each(DATABASES)("reading a voucher's references, on %s", (database) => 
     const { voucher, derived } = await read('v1');
     expect(voucher.ledger_entries.map((e) => [e.ledger, e.cost_centre_allocations])).toEqual([
       ['Cash', []],
-      ['Sales', [{ category: null, cost_centre: 'North', amount_paise: 10000 }]],
-      ['Sales', [{ category: null, cost_centre: 'South', amount_paise: 20000 }]],
+      ['Sales', [{ category: 'Regions', cost_centre: 'North', amount_paise: 10000 }]],
+      ['Sales', [{ category: 'Regions', cost_centre: 'South', amount_paise: 20000 }]],
     ]);
     expect(derived.guids).toEqual({ voucher_types: { Journal: 'vt-j' }, ledgers: { Cash: 'l-cash', Sales: 'l-sales' }, cost_centres: { North: 'cc-n' } });
   });

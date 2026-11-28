@@ -175,6 +175,7 @@ export const MIRROR_TABLES = [
       { name: 'guid', type: 'text' },
       { name: 'line', type: 'integer' },
       { name: 'ledger', type: 'text' },
+      { name: 'category', type: 'text' },
       { name: 'cost_centre', type: 'text' },
       { name: 'amount', type: 'amount' },
     ],

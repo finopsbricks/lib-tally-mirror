@@ -2,6 +2,15 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-11-28
+
+Shape change: `MIRROR_SCHEMA_VERSION` 6. A company file at version 5 is resynced in full; the cloud's mirror schema is recreated (`DROP SCHEMA mirror CASCADE`, then `sql/postgres.sql`).
+
+### Changed
+
+- `trn_cost_centre` has a `category` column, between `ledger` and `cost_centre`: the cost category Tally stored the allocation under. The pull walks `Voucher.AllLedgerEntries.CategoryAllocations.CostCentreAllocations` (was `Voucher.AllLedgerEntries.CostCentreAllocations`) and reads `..Category`, the category allocation the cost centre sits in. It is Tally's own record on the voucher, not the cost centre master's category, and the two can differ: on Citara, 2 of 6,966 allocations name another category than their cost centre's master.
+- A cost-centre allocation's `category` in a voucher's ledger entries is that column (was always `null`).
+
 ## [0.2.0] - 2026-11-28
 
 Answers change: the views and objects follow the spec's conventions (snake_case, ISO dates, paise, `null` for no value).

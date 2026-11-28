@@ -232,7 +232,7 @@ const BANK_ALLOCATION_FIELDS = {
 
 /**
  * @typedef {Object} CostCentreAllocation
- * @property {string|null} category - not pulled yet: always null (the spec's Phase 2 has it open)
+ * @property {string|null} category - the cost category Tally stored the allocation under
  * @property {string|null} cost_centre
  * @property {number|null} amount_paise
  */
@@ -311,8 +311,7 @@ function formatLedgerEntry(row, { bills, bank, cost_centres }) {
     ...(!row.currency || row.currency === BASE_CURRENCY ? { amount_forex_paise: null } : {}),
     bill_allocations: bills.map((b) => pick(b, BILL_ALLOCATION_FIELDS)),
     bank_allocations: bank.map((b) => pick(b, BANK_ALLOCATION_FIELDS)),
-    // The category isn't pulled yet (the spec's Phase 2): null until it is.
-    cost_centre_allocations: cost_centres.map((c) => ({ category: null, cost_centre: valueOf(c.cost_centre, 'text'), amount_paise: valueOf(c.amount_paise, 'integer') })),
+    cost_centre_allocations: cost_centres.map((c) => ({ category: valueOf(c.category, 'text'), cost_centre: valueOf(c.cost_centre, 'text'), amount_paise: valueOf(c.amount_paise, 'integer') })),
   });
 }
 
