@@ -1,0 +1,426 @@
+# Tally export definitions for tally-sync.
+#
+# Derived from tally-database-loader by Dhananjay Gokhale (MIT licence),
+# https://github.com/dhananjay1405/tally-database-loader, file tally-export-config.yaml
+# at commit a23f193. See NOTICE. Changed from upstream:
+# - TRIMMED: only the accounting tables below are kept; the other upstream entries
+#   (inventory, payroll, GST and others) are left out.
+# - Columns renamed to the product spec's names (tally-sync docs/wip/mirror-spec.md, The Fields):
+#   is_deemedpositive -> is_deemed_positive, it_pan -> pan, gstn -> gstin,
+#   party_name -> party_ledger, billtype -> bill_type, costcentre -> cost_centre.
+# - Fields added: mst_ledger is_bill_wise, is_cost_centres_on; trn_voucher alter_id,
+#   party_gstin; trn_accounting is_deemed_positive, is_party_ledger; trn_bank
+#   transfer_mode, utr, payment_favouring, bank_status.
+# - The `line` columns (from: line) are ours: the ledger line a row sits on.
+# - Not yet: trn_cost_centre's category. It needs the CategoryAllocations.CostCentreAllocations
+#   path, and a probe of that path on 2026-11-28 left Tally unresponsive; try it on a small
+#   window first.
+#
+# Each table: a Tally collection (dotted path for sub-collections), the fetch list,
+# filters, and one TDL field expression per column. Field types: text, logical, date,
+# number, integer, amount, quantity, rate.
+
+master:
+    - name: mst_group
+      collection: Group
+      nature: Primary
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: name
+          field: Name
+          type: text
+        - name: parent
+          field: if $$IsEqual:$Parent:$$SysName:Primary then "" else $Parent
+          type: text
+        - name: primary_group
+          field: _PrimaryGroup
+          type: text
+        - name: is_revenue
+          field: IsRevenue
+          type: logical
+        - name: is_deemed_positive
+          field: IsDeemedPositive
+          type: logical
+        - name: is_reserved
+          field: IsReserved
+          type: logical
+        - name: reserved_name
+          field: ReservedName
+          type: text
+        - name: affects_gross_profit
+          field: AffectsGrossProfit
+          type: logical
+        - name: sort_position
+          field: SortPosition
+          type: number
+    - name: mst_ledger
+      collection: Ledger
+      nature: Primary
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: name
+          field: Name
+          type: text
+        - name: parent
+          field: if $$IsEqual:$Parent:$$SysName:Primary then "" else $Parent
+          type: text
+        - name: alias
+          field: OnlyAlias
+          type: text
+        - name: description
+          field: Description
+          type: text
+        - name: notes
+          field: Narration
+          type: text
+        - name: is_revenue
+          field: IsRevenue
+          type: logical
+        - name: is_deemed_positive
+          field: IsDeemedPositive
+          type: logical
+        - name: is_bill_wise
+          field: IsBillWiseOn
+          type: logical
+        - name: is_cost_centres_on
+          field: IsCostCentresOn
+          type: logical
+        - name: opening_balance
+          field: OpeningBalance
+          type: amount
+        - name: closing_balance
+          field: ClosingBalance
+          type: amount
+        - name: mailing_name
+          field: MailingName
+          type: text
+        - name: mailing_address
+          field: if $$IsEmpty:$Address then "" else $$FullList:Address:$Address
+          type: text
+        - name: mailing_state
+          field: LedStateName
+          type: text
+        - name: mailing_country
+          field: CountryName
+          type: text
+        - name: mailing_pincode
+          field: PinCode
+          type: text
+        - name: email
+          field: Email
+          type: text
+        - name: mobile
+          field: if NOT $$IsEmpty:$LedgerMobile then $$Sprintf:"%s %s":$LedgerCountryISDCode:$LedgerMobile else ""
+          type: text
+        - name: pan
+          field: IncomeTaxNumber
+          type: text
+        - name: gstin
+          field: if $$IsEmpty:$PartyGSTIN then $LedGSTRegDetails[Last].GSTIN else $PartyGSTIN
+          type: text
+        - name: gst_registration_type
+          field: if $$IsEmpty:$Gstregistrationtype then $LedGSTRegDetails[Last].Gstregistrationtype else $Gstregistrationtype
+          type: text
+        - name: gst_supply_type
+          field: Gsttypeofsupply
+          type: text
+        - name: gst_duty_head
+          field: Gstdutyhead
+          type: text
+        - name: bank_account_holder
+          field: Bankaccholdername
+          type: text
+        - name: bank_account_number
+          field: BankDetails
+          type: text
+        - name: bank_ifsc
+          field: Ifscode
+          type: text
+        - name: bank_swift
+          field: Swiftcode
+          type: text
+        - name: bank_name
+          field: Bankingconfigbank
+          type: text
+        - name: bank_branch
+          field: BankBranchname
+          type: text
+        - name: bill_credit_period
+          field: $$Number:$BillCreditPeriod
+          type: number
+    - name: mst_vouchertype
+      collection: VoucherType
+      nature: Primary
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: name
+          field: Name
+          type: text
+        - name: parent
+          field: Parent
+          type: text
+        - name: numbering_method
+          field: NumberingMethod
+          type: text
+        - name: is_deemed_positive
+          field: IsDeemedPositive
+          type: logical
+        - name: affects_stock
+          field: AffectsStock
+          type: logical
+    - name: mst_cost_category
+      collection: CostCategory
+      nature: Primary
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: name
+          field: Name
+          type: text
+        - name: allocate_revenue
+          field: AllocateRevenue
+          type: logical
+        - name: allocate_non_revenue
+          field: AllocateNonRevenue
+          type: logical
+    - name: mst_cost_centre
+      collection: CostCentre
+      nature: Primary
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: name
+          field: Name
+          type: text
+        - name: parent
+          field: if $$IsEqual:$Parent:$$SysName:Primary then "" else $Parent
+          type: text
+        - name: category
+          field: Category
+          type: text
+    - name: mst_opening_bill_allocation
+      collection: Ledger.BillAllocations
+      nature: Derived
+      filters:
+        - $$NumItems:BillAllocations > 0
+      fields:
+        - name: ledger
+          field: ..Name
+          type: text
+        - name: opening_balance
+          field: OpeningBalance
+          type: amount
+        - name: bill_date
+          field: BillDate
+          type: date
+        - name: name
+          field: Name
+          type: text
+        - name: due_date
+          field: BillCreditPeriod
+          type: date
+        - name: is_advance
+          field: IsAdvance
+          type: logical
+transaction:
+    - name: trn_voucher
+      collection: Voucher
+      nature: Primary
+      fetch:
+        - AlterID,Narration,PartyGSTIN,PartyLedgerName,PlaceOfSupply,Reference,ReferenceDate
+      filters:
+        - NOT $IsCancelled
+        - NOT $IsOptional
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: alter_id
+          field: AlterID
+          type: integer
+        - name: date
+          field: Date
+          type: date
+        - name: voucher_type
+          field: VoucherTypeName
+          type: text
+        - name: voucher_number
+          field: VoucherNumber
+          type: text
+        - name: reference_number
+          field: Reference
+          type: text
+        - name: reference_date
+          field: ReferenceDate
+          type: date
+        - name: narration
+          field: Narration
+          type: text
+        - name: party_ledger
+          field: PartyLedgerName
+          type: text
+        - name: party_gstin
+          field: PartyGSTIN
+          type: text
+        - name: place_of_supply
+          field: PlaceOfSupply
+          type: text
+        - name: is_invoice
+          field: IsInvoice
+          type: logical
+        - name: is_accounting_voucher
+          field: if $$IsAccountingVch:$VoucherTypeName then 1 else 0
+          type: logical
+        - name: is_inventory_voucher
+          field: if $$IsInventoryVch:$VoucherTypeName then 1 else 0
+          type: logical
+        - name: is_order_voucher
+          field: if $$IsOrderVch:$VoucherTypeName then 1 else 0
+          type: logical
+    - name: trn_accounting
+      collection: Voucher.AllLedgerEntries
+      nature: Derived
+      fetch:
+        - AllLedgerEntries
+      filters:
+        - NOT $IsCancelled
+        - NOT $IsOptional
+        - $$NumItems:AllLedgerEntries > 0
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: line
+          from: line
+          type: integer
+        - name: ledger
+          field: LedgerName
+          type: text
+        - name: amount
+          field: Amount
+          type: amount
+        - name: amount_forex
+          field: if $$IsEmpty:$$ForexValue:$Amount then 0 else $$StringFindAndReplace:(if $$IsDebit:$Amount then -$$ForexValue:$Amount else $$ForexValue:$Amount):"(-)":"-"
+          type: amount
+        - name: currency
+          field: $$Currency:$Amount
+          type: text
+        - name: is_deemed_positive
+          field: IsDeemedPositive
+          type: logical
+        - name: is_party_ledger
+          field: IsPartyLedger
+          type: logical
+    - name: trn_bill
+      collection: Voucher.AllLedgerEntries.BillAllocations
+      nature: Derived
+      fetch:
+        - AllLedgerEntries
+      filters:
+        - NOT $IsCancelled
+        - NOT $IsOptional
+        - $$NumItems:AllLedgerEntries > 0
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: line
+          from: line
+          type: integer
+        - name: ledger
+          field: LedgerName
+          type: text
+        - name: name
+          field: Name
+          type: text
+        - name: amount
+          field: Amount
+          type: amount
+        - name: bill_type
+          field: BillType
+          type: text
+        - name: due_date
+          field: BillCreditPeriod
+          type: date
+    - name: trn_bank
+      collection: Voucher.AllLedgerEntries.BankAllocations
+      nature: Derived
+      fetch:
+        - AllLedgerEntries
+      filters:
+        - NOT $IsCancelled
+        - NOT $IsOptional
+        - $$NumItems:AllLedgerEntries > 0
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: line
+          from: line
+          type: integer
+        - name: ledger
+          field: ..LedgerName
+          type: text
+        - name: transaction_type
+          field: TransactionType
+          type: text
+        - name: transfer_mode
+          field: TransferMode
+          type: text
+        - name: instrument_date
+          field: InstrumentDate
+          type: date
+        - name: instrument_number
+          field: InstrumentNumber
+          type: text
+        - name: utr
+          field: UniqueReferenceNumber
+          type: text
+        - name: payment_favouring
+          field: PaymentFavouring
+          type: text
+        - name: bank_name
+          field: BankName
+          type: text
+        - name: amount
+          field: Amount
+          type: amount
+        - name: bankers_date
+          field: BankersDate
+          type: date
+        - name: bank_status
+          field: BankManualStatus
+          type: text
+    - name: trn_cost_centre
+      collection: Voucher.AllLedgerEntries.CostCentreAllocations
+      nature: Derived
+      fetch:
+        - AllLedgerEntries
+      filters:
+        - NOT $IsCancelled
+        - NOT $IsOptional
+        - $$NumItems:AllLedgerEntries > 0
+      fields:
+        - name: guid
+          field: Guid
+          type: text
+        - name: line
+          from: line
+          type: integer
+        - name: ledger
+          field: LedgerName
+          type: text
+        - name: cost_centre
+          field: Name
+          type: text
+        - name: amount
+          field: Amount
+          type: amount
