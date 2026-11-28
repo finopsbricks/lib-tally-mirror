@@ -2,6 +2,26 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - 2026-11-28
+
+Answers change: the views and objects follow the spec's conventions (snake_case, ISO dates, paise, `null` for no value).
+
+### Changed
+
+- A report's own date is `date`, not `as_of`, which is only the envelope's (when the data was synced): `reports/trial-balance?date=` and `reports/balance-sheet?date=` (was `?as_of=`), and their answers' `date` (was `as_of`). `readTrialBalance` and `readBalanceSheet` take `{date}`; `reportPeriod` gives `date`; `PeriodPicker` takes `date` and submits `?date=`. A bad date answers `date expects a date in YYYY-MM-DD form`.
+- A ledger entry's `amount_forex_paise` is `null` on a rupee entry (currency `₹`): Tally's forex value of a rupee amount is the amount itself, and the loader stores 0 where Tally gives none. A foreign-currency entry keeps its forex amount. `BASE_CURRENCY` in `web/model.js`.
+- A ledger's `bill_credit_period` is `null` when Tally has none (its `$$Number` gives 0).
+- The chart's and reports' nodes: `parent` `null` for a primary group and Profit & Loss A/c (was `''`); `primary` `null` when there is none (was `''`); `guid` `null` on the ungrouped node (was `''`); `sort_position` `null` on a ledger and the ungrouped node (was `0`). The chart's `rows`: `parent` `null` likewise.
+- The reports' `books_from` is `null` when the company has none (was `''`); the balance sheet's `profit_and_loss.guid` is `null` when there is no Profit & Loss A/c (was `''`); a cash-flow group's or ledger's `guid` is `null` when it isn't in the masters (was `''`).
+- A ledger's entries (`ledgers/:guid`, `readLedgerEntries`): `date`, `voucher_type`, `voucher_number` and `narration` are `null` when empty (were `''`); on the ledger page, an entry's bank `transaction_type` and `instrument_number` likewise.
+- A `Ref`'s `guid` is `null` when its name isn't among the masters (was `''`): `refsOf`, a ledger page's particulars, cost-centre totals and list groups, a cost centre's ledger.
+
+### Added
+
+- The contract suite takes the company resource's path, `MIRROR_COMPANY_PATH` (`''` locally, `/company` on the cloud), so its company checks run against the cloud too. README lists the suite's variables.
+- `nonPostingVoucherTypes`' test (`tests/books.test.js`), from tally-sync.
+- The demo company's rupee entries store Tally's forex value as the real pull does (the amount itself), and a test has a dollar entry.
+
 ## [0.1.1] - 2026-11-28
 
 ### Changed
