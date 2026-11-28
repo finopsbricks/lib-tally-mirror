@@ -1,7 +1,7 @@
 {
   "name": "@fob/lib-tally-mirror",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The Tally mirror's shape, readers, API handlers and page components, shared by the local mirror (tally-sync, SQLite) and the cloud mirror (tally.finopsbricks.com, Postgres)",
   "engines": {
     "node": ">=22.13"
@@ -36,10 +36,7 @@
     "storybook:test:ci": "concurrently -k -s first -n \"SB,TEST\" -c \"magenta,blue\" \"npm run storybook:build && npm run storybook:serve\" \"wait-on tcp:6006 && npm run storybook:test\""
   },
   "peerDependencies": {
-    "@fob/lib-ui": "*",
-    "next": "^15.0.0",
-    "pg": "^8.0.0",
-    "react": "^19.0.0"
+    "pg": "^8.0.0"
   },
   "peerDependenciesMeta": {
     "pg": {

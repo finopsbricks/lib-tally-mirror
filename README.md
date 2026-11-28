@@ -8,8 +8,10 @@
 Private. Taken by tag, like `@fob/lib-ui`:
 
 ```json
-"@fob/lib-tally-mirror": "github:finopsbricks/lib-tally-mirror#v0.1.0"
+"@fob/lib-tally-mirror": "github:finopsbricks/lib-tally-mirror#v0.1.1"
 ```
+
+The components need the app's `react`, `next` and `@fob/lib-ui` (in `transpilePackages`, with an `@source` for each package's `src` in the app's CSS); the cloud's binding needs `pg`, an optional peer. `react`, `next` and `@fob/lib-ui` aren't peer dependencies on purpose: tally-sync bundles this package into its npm tarball, and npm takes whatever a bundled package depends on, peers too, as part of the bundle, so it would install them empty.
 
 ## What's in it
 

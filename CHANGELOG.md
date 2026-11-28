@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.1] - 2026-11-28
+
+### Changed
+
+- `next`, `react` and `@fob/lib-ui` are no longer peer dependencies; `pg` stays an optional one. tally-sync bundles this package into its npm tarball, and npm counts whatever a bundled package depends on, peers included, as part of the bundle: it then installed empty `next` and `react` folders. The components still need the app's `react`, `next` and `@fob/lib-ui` (see README).
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
