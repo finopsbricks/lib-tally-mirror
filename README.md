@@ -1,0 +1,62 @@
+# lib-tally-mirror
+
+`@fob/lib-tally-mirror` is the Tally mirror's shared code: the shape of its tables, the readers that answer in the [mirror spec](https://github.com/finopsbricks/tally-sync/blob/main/docs/wip/mirror-spec.md)'s data model, the API handlers over them, and the page components. Both mirrors use it, so they give the same answers:
+
+- **the local mirror**, [tally-sync](https://github.com/finopsbricks/tally-sync): a SQLite file per company on the Tally PC
+- **the cloud mirror**, tally.finopsbricks.com: the same tables in Postgres, one org per company
+
+Private. Taken by tag, like `@fob/lib-ui`:
+
+```json
+"@fob/lib-tally-mirror": "github:finopsbricks/lib-tally-mirror#v0.1.0"
+```
+
+## What's in it
+
+| Import | What |
+|--------|------|
+| `@fob/lib-tally-mirror/shape/schema.js` | `MIRROR_TABLES`, `MIRROR_SCHEMA_VERSION`, `COMPANY_TABLE`, `columnName`, `columnValue`, `createTableSql`, `COMPANY_TABLE_SQL` (a company file's tables) |
+| `@fob/lib-tally-mirror/shape/definitions.js` | `loadDefinitions()`: `definitions.yaml` whole, with how the pull reads each column from Tally. Plain Node only (Next's bundler can't find the YAML) |
+| `@fob/lib-tally-mirror/shape/postgres.js` | `postgresDdl()`, `postgresColumns(table)`, `POSTGRES_TABLES`, `POSTGRES_SCHEMA`, `ORG_SCHEMA`, `ORG_SETTING`, `PULL_ORDER_COLUMN` |
+| `@fob/lib-tally-mirror/sql/postgres.sql` | the Postgres DDL, generated, for psql |
+| `@fob/lib-tally-mirror/db/sqlite.js` | a company file: `replaceMirror`, `withMirror(file, read)`, `readCompanyMirror(file)`, `sqliteMirrorDb`, `openSqlite`, `readSchemaVersion` |
+| `@fob/lib-tally-mirror/db/postgres.js` | an org in the cloud: `withOrgMirror(pool, org, read)`, `postgresMirrorDb`, `positionalSql` |
+| `@fob/lib-tally-mirror/web/*.js` | the readers over a `MirrorDb` (`chart`, `group`, `ledger`, `vouchers`, `costCentres`, `reports`, `model`, `query`) and their helpers (`format`, `period`) |
+| `@fob/lib-tally-mirror/api/*.js` | the API handlers (`handlers.js`) and the envelope (`envelope.js`), framework-free: `{status, body}` |
+| `@fob/lib-tally-mirror/books.js` | which vouchers reach the books; `PROFIT_AND_LOSS`; the tie-out's types |
+| `@fob/lib-tally-mirror/components/*.jsx` | the page parts (tables, trees, report parts, sidebar), with stories |
+
+## The readers and their database
+
+Every reader takes a `MirrorDb`: `{query(sql, params), get(sql, params), pull_order}`. The SQL is plain, with `?` placeholders, and names the tables unqualified.
+
+- **SQLite:** `withMirror(file, read)` opens a company file read-only, checks its `user_version` is `MIRROR_SCHEMA_VERSION` (else `'outdated'`), and runs `read`. `pull_order` is `rowid`.
+- **Postgres:** `withOrgMirror(pool, org, read)` runs `read` in one read-only transaction whose `search_path` is `mirror_org`: a view per table showing only the rows of the org in the `mirror.org` setting. So the readers' SQL needs no org condition, and gets one snapshot. It turns `?` into `$n` and gives values back as SQLite does: DATE as `YYYY-MM-DD`, TIMESTAMPTZ as an ISO string, BOOLEAN as 1/0, JSON as text, BIGINT and NUMERIC as numbers. Text columns are `COLLATE "C"`, so names sort and page in SQLite's byte order. `pull_order` is a column the load fills from each row's rowid in the uploaded file.
+
+## The Postgres tables
+
+`sql/postgres.sql` (from `postgresDdl()`): schema `mirror` holds a company file's tables with `org VARCHAR(12)` first and `pull_order BIGINT NOT NULL` last on every table but `company`; indexes on `(org)` and `(org, guid)`; schema `mirror_org` holds the views. A new `MIRROR_SCHEMA_VERSION` needs `DROP SCHEMA mirror CASCADE`, then the file.
+
+A load writes, per table, `org` plus `postgresColumns(table)`, reading `rowid AS pull_order` from the file.
+
+## Develop
+
+Needs Node.js 22.13 or later (`node:sqlite`) and a Postgres server for the tests.
+
+```
+npm install
+npm test                 # readers, parity and the API contract on SQLite and Postgres
+npm run gen              # after changing definitions.yaml or src/shape: tables.js and sql/postgres.sql
+npm run storybook:dev    # the components
+npm run storybook:test:ci
+```
+
+The tests create and drop a scratch database, `lib_tally_mirror_test`, on the local server as the current user, or on `TEST_PG_URL` (a server URL without a database, e.g. `postgres://postgres:postgres@localhost:5432`).
+
+## Release
+
+Commit on main, update `CHANGELOG.md` and `version`, tag `vX.Y.Z`, push the tag. Apps move to the new tag in their `package.json`.
+
+## Licence
+
+Apache-2.0. `definitions.yaml` is derived from Tally Database Loader (MIT): see [NOTICE](NOTICE).
