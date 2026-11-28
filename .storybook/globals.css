@@ -1,0 +1,4 @@
+/* Storybook only: the consuming app's globals.css does this for the pages. */
+@import "@fob/lib-ui/styles/globals.css";
+@source "../node_modules/@fob/lib-ui/src/**/*.{js,jsx}";
+@source "../src/**/*.{js,jsx}";
