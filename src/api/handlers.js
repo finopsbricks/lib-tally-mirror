@@ -10,7 +10,7 @@ import { formatGroup, readCompany, readMasterObjects, withOpeningBills } from '.
 import { reportPeriod } from '../web/period.js';
 import { readBalanceSheet, readCashFlow, readProfitAndLoss, readTrialBalance } from '../web/reports.js';
 import { readVoucherObjects } from '../web/vouchers.js';
-import { answerOf, datesOf, fail, listOf, notFound, pagingOf } from './envelope.js';
+import { answerOf, datesOf, fail, listOf, notFound, notReady, pagingOf } from './envelope.js';
 
 /** @typedef {import('../web/query.js').MirrorDb} MirrorDb */
 /** @typedef {import('./envelope.js').HandlerResult} HandlerResult */
@@ -34,7 +34,7 @@ import { answerOf, datesOf, fail, listOf, notFound, pagingOf } from './envelope.
  */
 export async function answer(db, handler, request) {
   const found = await readCompany(db);
-  if (!found) return answerOf(fail(503, 'MIRROR_NOT_READY', "This company's mirror has no sync yet."), null);
+  if (!found) return answerOf(notReady(), null);
   return answerOf(await handler(db, request), found.as_of);
 }
 

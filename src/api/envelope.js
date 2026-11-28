@@ -53,6 +53,9 @@ export const notFound = (what) => fail(404, 'NOT_FOUND', `${what} not found`);
 /** The answer to a path under the API that isn't one of its resources: the same on both mirrors. */
 export const unknownResource = () => fail(404, 'NOT_FOUND', 'No such resource');
 
+/** 503 MIRROR_NOT_READY: the company's mirror has no sync yet, in both mirrors' words. */
+export const notReady = () => fail(503, 'MIRROR_NOT_READY', "This company's mirror has no sync yet.");
+
 /**
  * A page of a list, with its page_context.
  * @param {unknown[]} items - this page's

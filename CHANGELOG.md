@@ -17,6 +17,10 @@ Answers change (the mirror spec's open items). No shape change: `MIRROR_SCHEMA_V
 - One shape for report trees: a node's count of ledgers is `ledger_count` (was `ledgers`), on the chart's, trial balance's, balance sheet's and P&L's nodes and on the groups list's rows; the chart's `counts: {groups, ledgers, ungrouped}` is `group_count`, `ledger_count`, `ungrouped_count`. Ledgers sit in `children` beside groups, told apart by `kind`, as before. Cash flow's `groups[].ledgers` stays a list.
 - Page-only readers give `null` for an empty value, not `''`: the day book's `date`, `voucher_number` and `narration`; the ledger list's `gstin`; a voucher type row's `numbering_method`; a cost centre's allocations' `date` and `voucher_number`. `textOf` moved to `web/query.js`.
 
+### Added
+
+- `notReady()` in `api/envelope.js`: `503 MIRROR_NOT_READY`, "This company's mirror has no sync yet.", so both mirrors answer a company with no sync in the same words.
+
 ## [0.4.0] - 2026-11-28
 
 No shape change: `MIRROR_SCHEMA_VERSION` stays 6.
