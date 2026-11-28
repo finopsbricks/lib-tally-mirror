@@ -386,30 +386,60 @@ export async function withOpeningBills(db, rows) {
 }
 
 /**
- * The master kinds: each object's table and how its rows become objects.
- * @type {Record<'groups'|'ledgers'|'voucher_types'|'cost_categories'|'cost_centres', {table: string, objects: (db: MirrorDb, rows: Record<string, unknown>[]) => Promise<Record<string, any>[]>}>}
+ * The master kinds: each object's table, how its rows become objects, the columns `q` searches
+ * and whether it has a parent to filter by.
+ * @type {Record<'groups'|'ledgers'|'voucher_types'|'cost_categories'|'cost_centres', {table: string, objects: (db: MirrorDb, rows: Record<string, unknown>[]) => Promise<Record<string, any>[]>, searched: string[], has_parent: boolean}>}
  */
 export const MASTERS = {
-  groups: { table: 'mst_group', objects: async (_db, rows) => rows.map(formatGroup) },
-  ledgers: { table: 'mst_ledger', objects: withOpeningBills },
-  voucher_types: { table: 'mst_vouchertype', objects: async (_db, rows) => rows.map(formatVoucherType) },
-  cost_categories: { table: 'mst_cost_category', objects: async (_db, rows) => rows.map(formatCostCategory) },
-  cost_centres: { table: 'mst_cost_centre', objects: async (_db, rows) => rows.map(formatCostCentre) },
+  groups: { table: 'mst_group', objects: async (_db, rows) => rows.map(formatGroup), searched: ['name'], has_parent: true },
+  ledgers: { table: 'mst_ledger', objects: withOpeningBills, searched: ['name', 'alias'], has_parent: true },
+  voucher_types: { table: 'mst_vouchertype', objects: async (_db, rows) => rows.map(formatVoucherType), searched: ['name'], has_parent: true },
+  cost_categories: { table: 'mst_cost_category', objects: async (_db, rows) => rows.map(formatCostCategory), searched: ['name'], has_parent: false },
+  cost_centres: { table: 'mst_cost_centre', objects: async (_db, rows) => rows.map(formatCostCentre), searched: ['name'], has_parent: true },
 };
 
 /** @typedef {keyof typeof MASTERS} MasterKind */
 
 /**
- * One page of a master kind's objects, by name.
+ * A master list's filters.
+ * @typedef {Object} MasterFilter
+ * @property {string} [q] - part of the name (a ledger's alias too), in any case
+ * @property {string} [parent] - the parent's exact name: a group's or ledger's group, a cost
+ *   centre's parent centre, the type a voucher type is built on (a built-in type is its own)
+ */
+
+/**
+ * A LIKE pattern for a substring, its wildcards escaped (with `ESCAPE '\'`), lower-cased to
+ * match `lower(column)`.
+ * @param {string} text
+ */
+const containsPattern = (text) => `%${text.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+
+/**
+ * One page of a master kind's objects, by name, filtered.
  * @param {MirrorDb} db
  * @param {MasterKind} kind
- * @param {{page: number, limit: number}} paging
+ * @param {{page: number, limit: number} & MasterFilter} options
  * @returns {Promise<{objects: Record<string, any>[], total: number}>}
  */
-export async function readMasterObjects(db, kind, { page, limit }) {
-  const { table, objects } = MASTERS[kind];
-  const total = Number((await db.get(`SELECT count(*) AS n FROM ${table}`))?.n ?? 0);
-  const rows = await db.query(`SELECT * FROM ${table} ORDER BY name, guid LIMIT ? OFFSET ?`, [limit, (page - 1) * limit]);
+export async function readMasterObjects(db, kind, { page, limit, q = '', parent = '' }) {
+  const { table, objects, searched, has_parent } = MASTERS[kind];
+  /** @type {string[]} */
+  const conditions = [];
+  /** @type {unknown[]} */
+  const params = [];
+  const needle = q.trim();
+  if (needle) {
+    conditions.push(`(${searched.map((c) => `lower(${c}) LIKE ? ESCAPE '\\'`).join(' OR ')})`);
+    params.push(...searched.map(() => containsPattern(needle)));
+  }
+  if (parent && has_parent) {
+    conditions.push('parent = ?');
+    params.push(parent);
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const total = Number((await db.get(`SELECT count(*) AS n FROM ${table} ${where}`, params))?.n ?? 0);
+  const rows = await db.query(`SELECT * FROM ${table} ${where} ORDER BY name, guid LIMIT ? OFFSET ?`, [...params, limit, (page - 1) * limit]);
   return { objects: await objects(db, rows), total };
 }
 

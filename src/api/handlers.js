@@ -45,14 +45,16 @@ export async function getCompany(db, { health }) {
 }
 
 /**
- * A list handler for one master kind: its objects by name, a page at a time.
+ * A list handler for one master kind: its objects by name, a page at a time. `q` (part of the
+ * name, a ledger's alias too, in any case) and `parent` (the parent's exact name; not on cost
+ * categories, which have none) filter it.
  * @param {import('../web/model.js').MasterKind} kind
  * @returns {Handler}
  */
 function listMasters(kind) {
   return async (db, { search }) => {
     const paging = pagingOf(search);
-    const { objects, total } = await readMasterObjects(db, kind, paging);
+    const { objects, total } = await readMasterObjects(db, kind, { ...paging, q: search.get('q') ?? '', parent: search.get('parent') ?? '' });
     return listOf(objects, { ...paging, total });
   };
 }

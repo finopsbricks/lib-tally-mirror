@@ -9,21 +9,19 @@
 //   - with MIRROR_API_URL set, any running mirror over HTTP: the company's API base, e.g.
 //     http://127.0.0.1:7780/api/v1/companies/demo-traders-guid locally, or the cloud's
 //     https://<host>/api/v1 (with MIRROR_API_KEY and MIRROR_API_SECRET for its api-key headers).
-//     MIRROR_COMPANY_PATH is the company resource's path under that base: '' (the default) for
-//     the local mirror, whose base is the company; '/company' for the cloud.
+//     The company is a resource like the others, `/company` under the base, on both.
 
 import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
 import * as handlers from '../../src/api/handlers.js';
+import { answerOf, unknownResource } from '../../src/api/envelope.js';
 import { DATABASES, testMirrors } from '../helpers/mirrors.js';
 import { DEMO_COMPANY_GUID, DEMO_COMPANY_NAME, DEMO_SYNCED_AT, demoMirror } from '../fixtures/demoCompany.js';
 
 const REMOTE = process.env.MIRROR_API_URL ?? '';
-/** The company resource, under the base: the base itself locally, `/company` on the cloud. */
-const COMPANY = REMOTE ? (process.env.MIRROR_COMPANY_PATH ?? '') : '';
 
 /** A company's resources and the handler that answers each, with whether the path ends in an object's GUID. */
 const ROUTES = [
-  [/^$/, handlers.getCompany],
+  [/^\/company$/, handlers.getCompany],
   [/^\/groups$/, handlers.listGroups],
   [/^\/groups\/([^/]+)$/, handlers.getGroup],
   [/^\/ledgers$/, handlers.listLedgers],
@@ -63,7 +61,8 @@ async function callHandlers(database, resource) {
     // What a route does with an answer: its body as JSON.
     return { status: answer.status, body: JSON.parse(JSON.stringify(answer.body)) };
   }
-  throw new Error(`No route for ${resource}`);
+  // What a mirror answers for a path that isn't a resource.
+  return answerOf(unknownResource(), null);
 }
 
 /**
@@ -88,7 +87,7 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
   describe('the mirror API contract', () => {
     describe('every answer', () => {
       it.each([
-        COMPANY,
+        '/company',
         '/groups',
         '/groups/demo-g-current-assets',
         '/ledgers',
@@ -113,7 +112,7 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
 
     describe('company', () => {
       it('gives the company and its health', async () => {
-        const { body } = await api(COMPANY);
+        const { body } = await api('/company');
         expect(body.data.company).toEqual({ guid: DEMO_COMPANY_GUID, name: DEMO_COMPANY_NAME, books_from: '2026-04-01', last_voucher_date: '2026-06-10' });
         expect(body.data.health).toEqual(expect.any(Object));
       });
@@ -220,6 +219,30 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
           { guid: 'demo-c-delhi', name: 'Delhi', parent: null, category: 'Primary Cost Category' },
           { guid: 'demo-c-mumbai', name: 'Mumbai', parent: null, category: 'Primary Cost Category' },
         ]);
+      });
+
+      it('filters a master list by part of its name, in any case, and a ledger by its alias too', async () => {
+        const names = async (/** @type {string} */ resource) => (await api(resource)).body.data.map((o) => o.name);
+        expect(await names('/groups?q=ACCOUNT')).toEqual(['Bank Accounts', 'Capital Account', 'Purchase Accounts', 'Sales Accounts']);
+        expect(await names('/ledgers?q=retail')).toEqual(['Bharat Retail']);
+        expect(await names('/ledgers?q=br%20stores')).toEqual(['Bharat Retail']);
+        expect(await names('/ledgers?q=a%2Fc')).toEqual(['HDFC Current A/c', 'Profit & Loss A/c']);
+        expect(await names('/ledgers?q=100%25')).toEqual([]);
+        expect(await names('/cost-centres?q=mum')).toEqual(['Mumbai']);
+        expect(await names('/voucher-types?q=bank')).toEqual(['Bank Payment']);
+        const { body } = await api('/groups?q=accounts&limit=2');
+        expect(body.page_context).toEqual({ count: 2, page: 1, per_page: 2, total: 3, has_more: true });
+      });
+
+      it("filters a master list by its parent's exact name", async () => {
+        const names = async (/** @type {string} */ resource) => (await api(resource)).body.data.map((o) => o.name);
+        expect(await names('/groups?parent=Current%20Assets')).toEqual(['Bank Accounts', 'Cash-in-Hand', 'Sundry Debtors']);
+        expect(await names('/groups?parent=current%20assets')).toEqual([]);
+        expect(await names('/ledgers?parent=Sundry%20Creditors')).toEqual(['Acme Logistics']);
+        expect(await names('/cost-centres?parent=Mumbai')).toEqual(['Andheri']);
+        // A built-in type is its own parent, as in Tally.
+        expect(await names('/voucher-types?parent=Payment')).toEqual(['Bank Payment', 'Payment']);
+        expect(await names('/ledgers?parent=Sundry%20Debtors&q=bharat')).toEqual(['Bharat Retail']);
       });
 
       it('pages a list with page and limit, names in byte order', async () => {
@@ -390,6 +413,8 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
         ['/vouchers/no-such-voucher', 'Voucher not found'],
         ['/ledgers/no-such-ledger', 'Ledger not found'],
         ['/groups/no-such-group', 'Group not found'],
+        ['/no-such-resource', 'No such resource'],
+        ['/reports/no-such-report', 'No such resource'],
       ])('%s is 404 NOT_FOUND', async (resource, message) => {
         expect(await api(resource)).toEqual({ status: 404, body: { error: { code: 'NOT_FOUND', message } } });
       });

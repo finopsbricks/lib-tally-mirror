@@ -18,7 +18,9 @@ Answers change: the views and objects follow the spec's conventions (snake_case,
 
 ### Added
 
-- The contract suite takes the company resource's path, `MIRROR_COMPANY_PATH` (`''` locally, `/company` on the cloud), so its company checks run against the cloud too. README lists the suite's variables.
+- Master lists take filters: `q`, part of the name in any case (a ledger's alias too), on every master list; `parent`, the parent's exact name, on `groups`, `ledgers`, `voucher-types` (the type it's built on) and `cost-centres`. `readMasterObjects` takes `{q, parent}`.
+- `unknownResource()` in `api/envelope.js`: `404 NOT_FOUND`, "No such resource", for a path under the API that isn't a resource, so both mirrors answer it alike.
+- The contract suite asks for the company at `/company`, as for every other resource (the local mirror serves it at `/api/v1/companies/:guid/company` from tally-sync's next release), and checks the filters and an unknown resource. README lists the API's resources and parameters, and the suite's variables.
 - `nonPostingVoucherTypes`' test (`tests/books.test.js`), from tally-sync.
 - The demo company's rupee entries store Tally's forex value as the real pull does (the amount itself), and a test has a dollar entry.
 

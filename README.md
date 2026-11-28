@@ -28,6 +28,23 @@ The components need the app's `react`, `next` and `@fob/lib-ui` (in `transpilePa
 | `@fob/lib-tally-mirror/books.js` | which vouchers reach the books; `PROFIT_AND_LOSS`; the tie-out's types |
 | `@fob/lib-tally-mirror/components/*.jsx` | the page parts (tables, trees, report parts, sidebar), with stories |
 
+## The API
+
+`api/handlers.js` has a handler per resource of a company; each mirror mounts them under its base (`/api/v1/companies/:guid` locally, `/api/v1` on the cloud), so the paths below are the same on both. Answers are `{data, as_of}`, a list adds `page_context`, errors are `{error: {code, message}}` (`envelope.js`).
+
+| Resource | Parameters |
+|----------|------------|
+| `company` | |
+| `groups`, `ledgers`, `voucher-types`, `cost-centres` | `q`: part of the name, in any case (a ledger's alias too); `parent`: the parent's exact name (a voucher type's is the type it's built on; a built-in type is its own); `page`, `limit` |
+| `cost-categories` | `q`, `page`, `limit` |
+| `groups/:guid`, `ledgers/:guid`, `vouchers/:guid` | |
+| `chart` | |
+| `vouchers` | `date_from`, `date_to` (inclusive), `voucher_type`, `ledger` (exact names), `page`, `limit` |
+| `reports/trial-balance`, `reports/balance-sheet` | `date` (default today) |
+| `reports/profit-loss`, `reports/cash-flow` | `date_from`, `date_to` (default the financial year to date) |
+
+A path under the base that isn't a resource answers `404 NOT_FOUND` with `unknownResource()`'s body, on both mirrors.
+
 ## The readers and their database
 
 Every reader takes a `MirrorDb`: `{query(sql, params), get(sql, params), pull_order}`. The SQL is plain, with `?` placeholders, and names the tables unqualified.
@@ -62,12 +79,11 @@ The tests create and drop a scratch database, `lib_tally_mirror_test`, on the lo
 | Variable | What |
 |----------|------|
 | `MIRROR_API_URL` | the company's API base: `http://127.0.0.1:7780/api/v1/companies/demo-traders-guid` for the local mirror, `https://<host>/api/v1` for the cloud. Unset: the handlers in process |
-| `MIRROR_COMPANY_PATH` | the company resource's path under the base: `''` (the default) for the local mirror, whose base is the company; `/company` for the cloud |
 | `MIRROR_API_KEY`, `MIRROR_API_SECRET` | the cloud's `api-key` and `api-secret` headers; unset, none are sent |
 
 ```
 MIRROR_API_URL=http://127.0.0.1:7780/api/v1/companies/demo-traders-guid npm test -- tests/contract
-MIRROR_API_URL=https://<host>/api/v1 MIRROR_COMPANY_PATH=/company MIRROR_API_KEY=… MIRROR_API_SECRET=… npm test -- tests/contract
+MIRROR_API_URL=https://<host>/api/v1 MIRROR_API_KEY=… MIRROR_API_SECRET=… npm test -- tests/contract
 ```
 
 ## Release

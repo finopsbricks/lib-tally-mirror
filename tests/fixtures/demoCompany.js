@@ -76,7 +76,7 @@ const LEDGERS = [
     gst_registration_type: 'Regular',
     bill_credit_period: 30,
   }),
-  ledger('Bharat Retail', 'Sundry Debtors', 0, { is_bill_wise: 1, gstin: '27AAACB5678C1Z2', gst_registration_type: 'Regular', mailing_state: 'Maharashtra' }),
+  ledger('Bharat Retail', 'Sundry Debtors', 0, { alias: 'BR Stores', is_bill_wise: 1, gstin: '27AAACB5678C1Z2', gst_registration_type: 'Regular', mailing_state: 'Maharashtra' }),
   ledger('Output GST', 'Duties & Taxes', 0, { gst_duty_head: 'Integrated Tax' }),
   ledger('Sales', 'Sales Accounts', 0),
   ledger('Purchases', 'Purchase Accounts', 0),
