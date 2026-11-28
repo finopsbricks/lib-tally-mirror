@@ -39,7 +39,7 @@ export default function GroupChildren({ nodes, closing_paise, company_href }) {
                 <span className={cn('shrink-0 whitespace-nowrap text-right tabular-nums', is_group && 'text-muted-foreground')}>{formatMoney(c.closing_paise)}</span>
               </div>
               <div className="text-muted-foreground">
-                {[is_group ? 'Group' : 'Ledger', is_group && `${COUNT.format(c.ledgers)} ${c.ledgers === 1 ? 'ledger' : 'ledgers'}`, `${COUNT.format(c.lines)} ${c.lines === 1 ? 'line' : 'lines'}`]
+                {[is_group ? 'Group' : 'Ledger', is_group && `${COUNT.format(c.ledger_count)} ${c.ledger_count === 1 ? 'ledger' : 'ledgers'}`, `${COUNT.format(c.lines)} ${c.lines === 1 ? 'line' : 'lines'}`]
                   .filter(Boolean)
                   .join(' · ')}
               </div>
@@ -71,7 +71,7 @@ export default function GroupChildren({ nodes, closing_paise, company_href }) {
                 <TableCell className="align-top whitespace-normal">
                   <Name node={c} company_href={company_href} className={is_group ? 'font-medium' : undefined} />
                 </TableCell>
-                <TableCell className={cn(right, 'text-muted-foreground')}>{is_group ? COUNT.format(c.ledgers) : ''}</TableCell>
+                <TableCell className={cn(right, 'text-muted-foreground')}>{is_group ? COUNT.format(c.ledger_count) : ''}</TableCell>
                 <TableCell className={cn(right, 'text-muted-foreground')}>{COUNT.format(c.lines)}</TableCell>
                 <DrCrCells paise={c.closing_paise} className={muted} />
               </TableRow>

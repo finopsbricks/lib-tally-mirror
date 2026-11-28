@@ -15,8 +15,9 @@ import { readBalanceSheet } from '../web/reports.js';
  * The balance sheet at a date (?date=, today by default), in Tally's layout: Liabilities beside
  * Assets, each side's primary groups opening to their groups and ledgers. Tally has no equity:
  * Capital Account is among the liabilities, and Profit & Loss A/c closes that side with its
- * opening balance and the current period under it. Liabilities count credits as positive and
- * assets debits, so a figure against its side shows with a minus. The sides stack when the
+ * opening balance and the current period under it. The answer is in Tally's sign (a debit is
+ * negative); the page shows liabilities with credits positive and assets with debits positive,
+ * so a figure against its side shows with a minus. The sides stack when the
  * content area is narrower than 48rem.
  * @param {{mirror: import('./mirror.js').Mirror, search?: {date?: string}}} props
  */
@@ -71,7 +72,7 @@ export default async function BalanceSheetPage({ mirror, search = {} }) {
                   title="Assets"
                   columns={['']}
                   rows={reportRows(report.assets, company_href, debitFigure)}
-                  total={{ label: 'Total', amounts: [report.assets_paise] }}
+                  total={{ label: 'Total', amounts: debitFigure(report.assets_paise) }}
                   empty="No assets at this date."
                 />
             </StatementSides>

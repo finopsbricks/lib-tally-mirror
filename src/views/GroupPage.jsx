@@ -142,7 +142,7 @@ function BalanceCard({ node }) {
         </div>
         <div className={row}>
           <dt className="text-muted-foreground">Ledgers under it</dt>
-          <dd className="tabular-nums">{COUNT.format(node.ledgers)}</dd>
+          <dd className="tabular-nums">{COUNT.format(node.ledger_count)}</dd>
         </div>
         <div className={row}>
           <dt className="text-muted-foreground">Lines</dt>

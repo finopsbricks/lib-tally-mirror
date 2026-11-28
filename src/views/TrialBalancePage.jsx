@@ -50,10 +50,10 @@ export default async function TrialBalancePage({ mirror, search = {} }) {
               open_depth={0}
               columns={['Dr', 'Cr']}
               rows={reportRows(report.tree, company_href, drCrFigures)}
-              total={{ label: 'Total', amounts: [report.debit_paise, report.credit_paise] }}
+              total={{ label: 'Total', amounts: [0 - report.debit_paise, report.credit_paise] }}
               empty="No group or ledger has a balance at this date."
             />
-            <CheckLine difference_paise={report.debit_paise - report.credit_paise} agrees="Debits equal credits." title="Debits and credits differ" />
+            <CheckLine difference_paise={report.debit_paise + report.credit_paise} agrees="Debits equal credits." title="Debits and credits differ" />
           </div>
         )}
       </MainContainer>

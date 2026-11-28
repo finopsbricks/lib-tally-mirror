@@ -255,7 +255,10 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
     describe('chart', () => {
       it("gives the chart of accounts: primary groups by nature, in Tally's order, then Profit & Loss A/c", async () => {
         const { body } = await api('/chart');
-        expect(body.data.counts).toEqual({ groups: 11, ledgers: 10, ungrouped: 0 });
+        expect([body.data.group_count, body.data.ledger_count, body.data.ungrouped_count]).toEqual([11, 10, 0]);
+        expect(body.data.counts).toBeUndefined();
+        expect(body.data.tree[0]).toMatchObject({ kind: 'group', ledger_count: expect.any(Number) });
+        expect(body.data.tree[0].ledgers).toBeUndefined();
         expect(body.data.tree.map((n) => [n.name, n.type])).toEqual([
           ['Capital Account', 'liability'],
           ['Current Liabilities', 'liability'],
@@ -384,7 +387,7 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
         expect(body.data.date).toBe('2026-06-30');
         expect(body.data.as_of).toBeUndefined();
         expect(body.data.tree[0].parent).toBeNull();
-        expect(body.data.debit_paise).toBe(111850000);
+        expect(body.data.debit_paise).toBe(-111850000);
         expect(body.data.credit_paise).toBe(111850000);
       });
 
@@ -392,19 +395,26 @@ describe.each(REMOTE ? ['http'] : DATABASES)('on %s', (database) => {
         const { body } = await api('/reports/balance-sheet?date=2026-06-30');
         expect(body.data.date).toBe('2026-06-30');
         expect(body.data.difference_paise).toBe(0);
+        expect(body.data.assets_paise).toBeLessThan(0);
+        expect(body.data.liabilities_paise + body.data.assets_paise).toBe(0);
         expect(body.data.assets.map((n) => n.name)).toEqual(['Current Assets']);
       });
 
       it('gives profit and loss for a period', async () => {
         const { body } = await api('/reports/profit-loss?date_from=2026-04-01&date_to=2026-06-30');
+        expect([body.data.date_from, body.data.date_to]).toEqual(['2026-04-01', '2026-06-30']);
+        expect(body.data.from).toBeUndefined();
         expect(body.data.gross_profit_paise).toBe(5000000);
         expect(body.data.net_profit_paise).toBe(5000000 - 367400);
       });
 
       it('gives the cash flow for a period, ending at cash and bank on its last day', async () => {
         const { body } = await api('/reports/cash-flow?date_from=2026-04-01&date_to=2026-06-30');
-        expect(body.data.opening_paise).toBe(102000000);
-        expect(body.data.closing_paise).toBe(106482600);
+        expect([body.data.date_from, body.data.date_to]).toEqual(['2026-04-01', '2026-06-30']);
+        expect(body.data.opening_paise).toBe(-102000000);
+        expect(body.data.closing_paise).toBe(-106482600);
+        expect(body.data.closing_paise).toBe(body.data.opening_paise - body.data.inflow_paise - body.data.outflow_paise);
+        expect(body.data.outflow_paise).toBeLessThanOrEqual(0);
       });
     });
 

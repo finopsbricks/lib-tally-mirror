@@ -149,11 +149,11 @@ export async function getBalanceSheet(db, { search }) {
 /** GET reports/profit-loss?date_from=&date_to= @type {Handler} */
 export async function getProfitAndLoss(db, { search }) {
   const p = periodOf(search, ['date_from', 'date_to']);
-  return 'error' in p ? p.error : { data: await readProfitAndLoss(db, { from: p.period.date_from, to: p.period.date_to }) };
+  return 'error' in p ? p.error : { data: await readProfitAndLoss(db, { date_from: p.period.date_from, date_to: p.period.date_to }) };
 }
 
 /** GET reports/cash-flow?date_from=&date_to= @type {Handler} */
 export async function getCashFlow(db, { search }) {
   const p = periodOf(search, ['date_from', 'date_to']);
-  return 'error' in p ? p.error : { data: await readCashFlow(db, { from: p.period.date_from, to: p.period.date_to }) };
+  return 'error' in p ? p.error : { data: await readCashFlow(db, { date_from: p.period.date_from, date_to: p.period.date_to }) };
 }

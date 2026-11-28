@@ -11,19 +11,24 @@ import { formatDate } from '../web/format.js';
 import { reportPeriod } from '../web/period.js';
 import { readCashFlow } from '../web/reports.js';
 
-/** A flow's figure, blank when there was none. */
-const flow = (/** @type {number} */ paise) => (paise === 0 ? null : paise);
+/** A flow's figure as a positive amount, blank when there was none: money out is negative in the answer. */
+const flow = (/** @type {number} */ paise) => (paise === 0 ? null : Math.abs(paise));
+
+/** Money held, which the answer gives in Tally's sign (a debit is negative), as a positive amount. */
+const held = (/** @type {number} */ paise) => 0 - paise;
 
 /**
  * The cash flow for a period (?date_from=&date_to=, the financial year to date by default): the
  * cash and bank ledgers from opening to closing, then the money in and out of them by the group
  * on the other side of each voucher, each group opening to its ledgers, and the lines from the
- * opening balance to the closing one. Transfers between cash and bank net out.
+ * opening balance to the closing one. Transfers between cash and bank net out. The answer is in
+ * Tally's sign (money held is a debit, negative; money out is the other side's debits, negative);
+ * the page shows money held and moved as positive amounts, as it always has.
  * @param {{mirror: import('./mirror.js').Mirror, search?: {date_from?: string, date_to?: string}}} props
  */
 export default async function CashFlowPage({ mirror, search = {} }) {
   const { date_from, date_to } = reportPeriod(search);
-  const report = await mirror.read((db) => readCashFlow(db, { from: date_from, to: date_to }));
+  const report = await mirror.read((db) => readCashFlow(db, { date_from, date_to }));
   if (!report) notFound();
 
   const { company_href } = mirror;
@@ -55,10 +60,10 @@ export default async function CashFlowPage({ mirror, search = {} }) {
                 key: a.ledger.name,
                 name: a.ledger.name,
                 href: a.ledger.guid ? ledgerHref(company_href, a.ledger.guid) : undefined,
-                amounts: [a.opening_paise, a.closing_paise],
+                amounts: [held(a.opening_paise), held(a.closing_paise)],
                 children: [],
               }))}
-              total={{ label: 'Total', amounts: [report.opening_paise, accounts_closing] }}
+              total={{ label: 'Total', amounts: [held(report.opening_paise), held(accounts_closing)] }}
               empty="No cash or bank ledger holds anything in this period."
             />
             <ReportTree
@@ -79,16 +84,16 @@ export default async function CashFlowPage({ mirror, search = {} }) {
                   children: [],
                 })),
               }))}
-              total={{ label: 'Total', amounts: [report.inflow_paise, report.outflow_paise] }}
+              total={{ label: 'Total', amounts: [report.inflow_paise, 0 - report.outflow_paise] }}
               empty="No money moved in or out of cash and bank in this period."
             />
             <SummaryLines
               label="Opening to closing"
               lines={[
-                { label: 'Opening balance', paise: report.opening_paise },
+                { label: 'Opening balance', paise: held(report.opening_paise) },
                 { label: 'Add money in', paise: report.inflow_paise },
-                { label: 'Less money out', paise: report.outflow_paise },
-                { label: 'Closing balance', paise: report.closing_paise },
+                { label: 'Less money out', paise: 0 - report.outflow_paise },
+                { label: 'Closing balance', paise: held(report.closing_paise) },
               ]}
             />
             <CheckLine

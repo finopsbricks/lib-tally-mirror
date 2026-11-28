@@ -29,7 +29,7 @@ const vouchers = [
   { guid: 'v1', date: '2025-04-01', voucher_type: 'Sales', voucher_number: '1', party_ledger: 'Acme', narration: 'First sale' },
   { guid: 'v2', date: '2025-04-03', voucher_type: 'Sales - Export', voucher_number: 'E1', party_ledger: 'Acme', narration: 'Export' },
   { guid: 'v3', date: '2025-04-03', voucher_type: 'Payment', voucher_number: '2', party_ledger: '', narration: 'Rent' },
-  { guid: 'v4', date: '2025-04-04', voucher_type: 'Memorandum', voucher_number: '1', party_ledger: '', narration: 'Not in the books' },
+  { guid: 'v4', date: '2025-04-04', voucher_type: 'Memorandum', voucher_number: '1', party_ledger: '', narration: '' },
 ].map((v) => ({ ...v, is_accounting_voucher: 1 }));
 const lines = [
   { guid: 'v1', line: 1, ledger: 'HDFC Bank', amount: -400 },
@@ -78,7 +78,7 @@ describe.each(DATABASES)('groups, vouchers and cost centres, on %s', (database) 
     it('reads a group with its path and what is under it, rolled up', async () => {
       const bank = await read(readGroup, 'g-bank');
       expect(bank.path).toEqual([{ guid: 'g-ca', name: 'Current Assets' }]);
-      expect(bank.node).toMatchObject({ name: 'Bank Accounts', type: 'asset', closing_paise: -70000, ledgers: 1 });
+      expect(bank.node).toMatchObject({ name: 'Bank Accounts', type: 'asset', closing_paise: -70000, ledger_count: 1 });
       expect((await read(readGroup, 'g-ca')).node.children.map((n) => n.name)).toEqual(['Bank Accounts', 'Acme']);
       expect(await read(readGroup, 'nope')).toBeNull();
     });
@@ -99,6 +99,7 @@ describe.each(DATABASES)('groups, vouchers and cost centres, on %s', (database) 
     it("lists the day book newest first, in Tally's order within a day, with each voucher's total", async () => {
       const list = await read(readVouchers);
       expect(list.rows.map((r) => r.voucher_number)).toEqual(['1', '2', 'E1', '1']);
+      expect(list.rows[0]).toMatchObject({ guid: 'v4', narration: null, party: null });
       expect(list.rows[2]).toEqual({
         guid: 'v2',
         date: '2025-04-03',
@@ -126,6 +127,7 @@ describe.each(DATABASES)('groups, vouchers and cost centres, on %s', (database) 
 
     it('lists voucher types with what each is built on and whether it posts', async () => {
       const types = (await read(readVoucherTypes)).rows;
+      expect(types.find((t) => t.name === 'Payment')?.numbering_method).toBeNull();
       expect(types.find((t) => t.name === 'Sales - Export')).toEqual({ guid: 'vt-se', name: 'Sales - Export', built_on: { guid: 'vt-s', name: 'Sales' }, base: 'Sales', posts: true, numbering_method: 'Manual', vouchers: 1 });
       expect(types.find((t) => t.name === 'Memorandum')).toMatchObject({ built_on: null, base: 'Memorandum', posts: false });
       const sales = await read(readVoucherType, 'vt-s');

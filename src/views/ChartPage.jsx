@@ -69,8 +69,8 @@ export default async function ChartPage({ mirror, search = {} }) {
             <div className="flex flex-col gap-1">
               <PageHeader header="Chart of accounts" RightButtons={<ChartViewToggle view={view} tree_href={tree_href} table_href={table_href} />} />
               <p className="text-sm text-muted-foreground">
-                {COUNT.format(chart.counts.groups)} groups · {COUNT.format(chart.counts.ledgers)} ledgers
-                {chart.counts.ungrouped > 0 && ` · ${COUNT.format(chart.counts.ungrouped)} whose group is missing, under Ungrouped`}
+                {COUNT.format(chart.group_count)} groups · {COUNT.format(chart.ledger_count)} ledgers
+                {chart.ungrouped_count > 0 && ` · ${COUNT.format(chart.ungrouped_count)} whose group is missing, under Ungrouped`}
                 {' · '}closing balances as of the last sync
               </p>
             </div>

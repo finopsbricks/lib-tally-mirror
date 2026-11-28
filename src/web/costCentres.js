@@ -5,7 +5,7 @@
 
 import { readChart } from './chart.js';
 import { formatCostCategory, formatCostCentre } from './model.js';
-import { matches, needleOf, pageOf, postsTest, refsOf, sortRows } from './query.js';
+import { matches, needleOf, pageOf, postsTest, refsOf, sortRows, textOf } from './query.js';
 
 /** @typedef {import('./query.js').Ref} Ref */
 /** @typedef {import('./query.js').MirrorDb} MirrorDb */
@@ -158,9 +158,9 @@ export async function readCostCategory(db, category_guid) {
  * @typedef {Object} CostCentreAllocation - one allocation, on the voucher line it splits
  * @property {string} voucher_guid
  * @property {number} line
- * @property {string} date
+ * @property {string|null} date
  * @property {Ref|null} voucher_type
- * @property {string} voucher_number
+ * @property {string|null} voucher_number
  * @property {Ref|null} ledger
  * @property {import('./chart.js').AccountType|null} type - the ledger's
  * @property {number} amount_paise - Tally's sign
@@ -214,9 +214,9 @@ export async function readCostCentre(db, centre_guid, { page = 1 } = {}) {
     return {
       voucher_guid: String(a.guid),
       line: Number(a.line),
-      date: String(a.date ?? ''),
+      date: textOf(a.date),
       voucher_type: type_ref(a.voucher_type),
-      voucher_number: String(a.voucher_number ?? ''),
+      voucher_number: textOf(a.voucher_number),
       ledger: a.ledger ? { guid: ledger?.guid ?? null, name: String(a.ledger) } : null,
       type: ledger?.type ?? null,
       amount_paise: Number(a.amount_paise),

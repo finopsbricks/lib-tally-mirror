@@ -61,7 +61,7 @@ export default function GroupsTable({ rows, total, page_size, company_href }) {
                 {[
                   r.parent ? `in ${r.parent.name}` : 'Primary group',
                   r.type && accountTypeLabel(r.type),
-                  `${COUNT.format(r.ledgers)} ${r.ledgers === 1 ? 'ledger' : 'ledgers'}`,
+                  `${COUNT.format(r.ledger_count)} ${r.ledger_count === 1 ? 'ledger' : 'ledgers'}`,
                   `${COUNT.format(r.lines)} ${r.lines === 1 ? 'line' : 'lines'}`,
                 ]
                   .filter(Boolean)
@@ -106,7 +106,7 @@ export default function GroupsTable({ rows, total, page_size, company_href }) {
       cell: ({ row }) => drCr(row.original.closing_paise).cr,
       meta: ROLLED_UP,
     },
-    { accessorKey: 'ledgers', header: 'Ledgers', size: 90, cell: ({ row }) => COUNT.format(row.original.ledgers), meta: NUMERIC },
+    { id: 'ledgers', accessorKey: 'ledger_count', header: 'Ledgers', size: 90, cell: ({ row }) => COUNT.format(row.original.ledger_count), meta: NUMERIC },
     { accessorKey: 'lines', header: 'Lines', size: 90, cell: ({ row }) => COUNT.format(row.original.lines), meta: NUMERIC },
   ];
 

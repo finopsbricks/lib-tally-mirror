@@ -156,8 +156,8 @@ async function balancesAt(books, db, date) {
  * @property {ChartNode[]} tree - primary groups in Tally's order, then Profit & Loss A/c; each
  *   node's closing is its balance (Tally's sign: negative is a debit), its opening the balance at
  *   the year's start. Nodes with nothing in them are left out.
- * @property {number} debit_paise - the top-level rows' debit balances (each primary group's net), as a positive number
- * @property {number} credit_paise
+ * @property {number} debit_paise - the top-level rows' debit balances (each primary group's net), summed: Tally's sign, so negative
+ * @property {number} credit_paise - their credit balances, summed: positive. debit_paise + credit_paise is 0 when they agree
  */
 
 /**
@@ -177,7 +177,7 @@ export async function readTrialBalance(db, { date }) {
     date,
     year_start,
     tree: nodes,
-    debit_paise: 0 - balances.filter((b) => b < 0).reduce((a, b) => a + b, 0),
+    debit_paise: balances.filter((b) => b < 0).reduce((a, b) => a + b, 0),
     credit_paise: balances.filter((b) => b > 0).reduce((a, b) => a + b, 0),
     books_from: await booksFrom(db),
   };
@@ -192,9 +192,9 @@ export async function readTrialBalance(db, { date }) {
  * @property {{guid: string|null, opening_paise: number, current_paise: number, closing_paise: number}} profit_and_loss -
  *   Profit & Loss A/c on the liabilities side: what it held at the year's start, and the year's profit to the date;
  *   guid null when the company has no such ledger
- * @property {number} liabilities_paise - the side's total, credit positive
- * @property {number} assets_paise - the side's total, debit positive
- * @property {number} difference_paise - 0 when the sides agree
+ * @property {number} liabilities_paise - the side's total, Tally's sign (a credit is positive)
+ * @property {number} assets_paise - the side's total, Tally's sign (a debit is negative)
+ * @property {number} difference_paise - liabilities_paise + assets_paise: 0 when the sides agree
  */
 
 /**
@@ -211,14 +211,14 @@ export async function readBalanceSheet(db, { date }) {
   const assets = nodes.filter((n) => n.kind === 'group' && n.type === 'asset');
   const pl = { ...profit_and_loss, closing_paise: profit_and_loss.opening_paise + profit_and_loss.current_paise };
   const liabilities_paise = sumOf(liabilities) + pl.closing_paise;
-  const assets_paise = 0 - sumOf(assets);
-  return { date, year_start, liabilities, assets, profit_and_loss: pl, liabilities_paise, assets_paise, difference_paise: liabilities_paise - assets_paise, books_from: await booksFrom(db) };
+  const assets_paise = sumOf(assets);
+  return { date, year_start, liabilities, assets, profit_and_loss: pl, liabilities_paise, assets_paise, difference_paise: liabilities_paise + assets_paise, books_from: await booksFrom(db) };
 }
 
 /**
  * @typedef {Object} ProfitAndLoss
- * @property {string} from
- * @property {string} to
+ * @property {string} date_from - the period's first day
+ * @property {string} date_to - its last day, included
  * @property {{income: ChartNode[], expense: ChartNode[]}} trading - the groups that affect gross profit
  *   (sales, purchases, direct incomes and expenses), each node's closing its movement in the period
  * @property {{income: ChartNode[], expense: ChartNode[]}} indirect
@@ -230,12 +230,12 @@ export async function readBalanceSheet(db, { date }) {
  * Profit and loss for a period, in Tally's two parts: the trading account down to gross
  * profit, then indirect incomes and expenses down to net profit.
  * @param {MirrorDb} db
- * @param {{from: string, to: string}} options
+ * @param {{date_from: string, date_to: string}} options
  * @returns {Promise<ProfitAndLoss & {books_from: string|null}>}
  */
-export async function readProfitAndLoss(db, { from, to }) {
+export async function readProfitAndLoss(db, { date_from, date_to }) {
   const books = await readBooks(db);
-  const in_period = await lineSums(db, books.posts, from, to);
+  const in_period = await lineSums(db, books.posts, date_from, date_to);
   const tree = treeOf(books, (ledger) => {
     const f = ledger.is_revenue ? in_period.get(String(ledger.name)) : undefined;
     return { opening: 0, closing: f?.sum ?? 0, lines: f?.lines ?? 0 };
@@ -249,14 +249,14 @@ export async function readProfitAndLoss(db, { from, to }) {
   const trading = part(true);
   const indirect = part(false);
   const gross_profit_paise = sumOf([...trading.income, ...trading.expense]);
-  return { from, to, trading, indirect, gross_profit_paise, net_profit_paise: gross_profit_paise + sumOf([...indirect.income, ...indirect.expense]), books_from: await booksFrom(db) };
+  return { date_from, date_to, trading, indirect, gross_profit_paise, net_profit_paise: gross_profit_paise + sumOf([...indirect.income, ...indirect.expense]), books_from: await booksFrom(db) };
 }
 
 /**
- * @typedef {Object} CashFlowLine
+ * @typedef {Object} CashFlowLine - a ledger on the other side of the cash, its figures its own lines, in Tally's sign
  * @property {Ref} ledger
- * @property {number} inflow_paise - positive
- * @property {number} outflow_paise - positive
+ * @property {number} inflow_paise - its credits on vouchers that move cash: money in, positive
+ * @property {number} outflow_paise - its debits on them: money out, negative
  */
 
 /**
@@ -264,21 +264,22 @@ export async function readProfitAndLoss(db, { from, to }) {
  * @property {Ref|null} group - the other side's group; null for a ledger with none (Profit & Loss A/c)
  * @property {number} inflow_paise
  * @property {number} outflow_paise
- * @property {CashFlowLine[]} ledgers - by net flow, largest in first
+ * @property {CashFlowLine[]} ledgers - the group's ledgers, by net flow (inflow_paise + outflow_paise), largest in first
  */
 
 /**
  * @typedef {Object} CashFlow
- * @property {string} from
- * @property {string} to
+ * @property {string} date_from - the period's first day
+ * @property {string} date_to - its last day, included
  * @property {{ledger: Ref, opening_paise: number, closing_paise: number}[]} accounts - the cash and
- *   bank ledgers that hold anything in the period, debit positive
- * @property {number} opening_paise - cash and bank at the start, debit positive
+ *   bank ledgers that hold anything in the period, their balances in Tally's sign (money held is a debit, negative)
+ * @property {number} opening_paise - cash and bank at the start, Tally's sign
  * @property {CashFlowGroup[]} groups - where the cash came from and went, by the group of the
  *   other side of each voucher; largest net inflow first
- * @property {number} inflow_paise
- * @property {number} outflow_paise
- * @property {number} closing_paise - opening + inflow - outflow, which is cash and bank at the end
+ * @property {number} inflow_paise - the other side's credits: money in, positive
+ * @property {number} outflow_paise - the other side's debits: money out, negative
+ * @property {number} closing_paise - opening_paise - (inflow_paise + outflow_paise), which is cash and bank
+ *   at the end in Tally's sign: money in is a debit on cash, so it makes the balance more negative
  */
 
 /**
@@ -287,10 +288,10 @@ export async function readProfitAndLoss(db, { from, to }) {
  * moves cash, each line that isn't cash is cash in (a credit) or out (a debit) for its amount, so
  * a payment split across expenses and TDS splits exactly. Transfers between cash and bank net out.
  * @param {MirrorDb} db
- * @param {{from: string, to: string}} options
+ * @param {{date_from: string, date_to: string}} options
  * @returns {Promise<CashFlow & {books_from: string|null}>}
  */
-export async function readCashFlow(db, { from, to }) {
+export async function readCashFlow(db, { date_from, date_to }) {
   const books = await readBooks(db);
   const children = new Map();
   for (const g of books.groups) children.set(String(g.parent), [...(children.get(String(g.parent)) ?? []), String(g.name)]);
@@ -304,13 +305,13 @@ export async function readCashFlow(db, { from, to }) {
   const cash = books.ledgers.filter((l) => cash_groups.has(String(l.parent)));
   const cash_names = new Set(cash.map((l) => String(l.name)));
 
-  const before = await lineSums(db, books.posts, BEFORE_EVERYTHING, dayBefore(from));
-  const during = await lineSums(db, books.posts, from, to);
+  const before = await lineSums(db, books.posts, BEFORE_EVERYTHING, dayBefore(date_from));
+  const during = await lineSums(db, books.posts, date_from, date_to);
   const accounts = cash
     .map((l) => {
       const name = String(l.name);
-      const opening = 0 - (Number(l.opening_balance_paise ?? 0) + (before.get(name)?.sum ?? 0)); // 0 - x, not -x, which gives -0
-      return { ledger: { guid: String(l.guid), name }, opening_paise: opening, closing_paise: opening - (during.get(name)?.sum ?? 0), lines: during.get(name)?.lines ?? 0 };
+      const opening = Number(l.opening_balance_paise ?? 0) + (before.get(name)?.sum ?? 0);
+      return { ledger: { guid: String(l.guid), name }, opening_paise: opening, closing_paise: opening + (during.get(name)?.sum ?? 0), lines: during.get(name)?.lines ?? 0 };
     })
     .filter((a) => a.opening_paise !== 0 || a.closing_paise !== 0 || a.lines !== 0)
     .map(({ lines: _lines, ...a }) => a)
@@ -322,7 +323,7 @@ export async function readCashFlow(db, { from, to }) {
       `SELECT a.guid, a.ledger, a.amount_paise, v.voucher_type, v.is_accounting_voucher
        FROM trn_accounting a JOIN trn_voucher v ON v.guid = a.guid
        WHERE v.date >= ? AND v.date <= ?`,
-      [from, to],
+      [date_from, date_to],
     )
   ).filter((l) => books.posts(l));
   const moves_cash = new Set(lines.filter((l) => cash_names.has(String(l.ledger))).map((l) => String(l.guid)));
@@ -348,16 +349,16 @@ export async function readCashFlow(db, { from, to }) {
       row.inflow_paise += amount;
       group.inflow_paise += amount;
     } else {
-      row.outflow_paise -= amount;
-      group.outflow_paise -= amount;
+      row.outflow_paise += amount;
+      group.outflow_paise += amount;
     }
   }
-  const net = (/** @type {{inflow_paise: number, outflow_paise: number}} */ r) => r.inflow_paise - r.outflow_paise;
+  const net = (/** @type {{inflow_paise: number, outflow_paise: number}} */ r) => r.inflow_paise + r.outflow_paise;
   const sorted = [...groups.values()].sort((a, b) => net(b) - net(a));
   for (const g of sorted) g.ledgers.sort((a, b) => net(b) - net(a));
 
   const opening_paise = accounts.reduce((total, a) => total + a.opening_paise, 0);
   const inflow_paise = sorted.reduce((total, g) => total + g.inflow_paise, 0);
   const outflow_paise = sorted.reduce((total, g) => total + g.outflow_paise, 0);
-  return { from, to, accounts, opening_paise, groups: sorted, inflow_paise, outflow_paise, closing_paise: opening_paise + inflow_paise - outflow_paise, books_from: await booksFrom(db) };
+  return { date_from, date_to, accounts, opening_paise, groups: sorted, inflow_paise, outflow_paise, closing_paise: opening_paise - inflow_paise - outflow_paise, books_from: await booksFrom(db) };
 }

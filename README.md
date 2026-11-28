@@ -8,7 +8,7 @@
 Private. Taken by tag, like `@fob/lib-ui`:
 
 ```json
-"@fob/lib-tally-mirror": "github:finopsbricks/lib-tally-mirror#v0.2.0"
+"@fob/lib-tally-mirror": "github:finopsbricks/lib-tally-mirror#v0.5.0"
 ```
 
 The components need the app's `react`, `next` and `@fob/lib-ui` (in `transpilePackages`, with an `@source` for each package's `src` in the app's CSS); the cloud's binding needs `pg`, an optional peer. `react`, `next` and `@fob/lib-ui` aren't peer dependencies on purpose: tally-sync bundles this package into its npm tarball, and npm takes whatever a bundled package depends on, peers too, as part of the bundle, so it would install them empty.
@@ -58,6 +58,27 @@ A `Mirror` is what differs between the mirrors: `read(reader)` (the reader's ans
 | `reports/profit-loss`, `reports/cash-flow` | `date_from`, `date_to` (default the financial year to date) |
 
 A path under the base that isn't a resource answers `404 NOT_FOUND` with `unknownResource()`'s body, on both mirrors.
+
+### The views' amounts
+
+Every amount is integer paise in **Tally's sign: a debit is negative, a credit positive**, in the views as in the objects. A page may show a figure as Dr/Cr or as a positive amount on its side; the answer doesn't.
+
+| View | Amounts |
+|------|---------|
+| `chart` | each node's `opening_paise` and `closing_paise` (a group's are the sums under it); `closing_net_paise`, every ledger's closing summed; `profit_paise`, the income and expense ledgers' movement (a profit is positive) |
+| `ledgers/:guid` | each entry's `amount_paise` and `running_paise`; `totals`: `opening_paise`, `debit_paise` (the posting debits, negative), `credit_paise` (positive), `closing_paise` (Tally's own). `opening + debit + credit` is the last running balance |
+| `reports/trial-balance` | each node's `opening_paise` and `closing_paise`; `debit_paise`, the primary groups' debit balances summed (negative), `credit_paise` their credits (positive): `debit_paise + credit_paise` is 0 when they agree |
+| `reports/balance-sheet` | each node's figures; `profit_and_loss`'s `opening_paise`, `current_paise`, `closing_paise` (a profit is positive); `liabilities_paise` (a credit, positive), `assets_paise` (a debit, negative); `difference_paise` = `liabilities_paise + assets_paise`, 0 when the sides agree |
+| `reports/profit-loss` | each node's `closing_paise`, its movement in the period (income positive, expenses negative); `gross_profit_paise`, `net_profit_paise` (a profit is positive, a loss negative) |
+| `reports/cash-flow` | `accounts[]`' `opening_paise` and `closing_paise`, and the totals `opening_paise` and `closing_paise`: cash and bank balances (money held is a debit, negative). `inflow_paise` and `outflow_paise`, on each group, each of its ledgers and in total, are the other side's lines on vouchers that move cash: its credits (money in, positive) and its debits (money out, negative). So `closing_paise = opening_paise - (inflow_paise + outflow_paise)` |
+
+Counts are integers named for what they count: `lines` (posting lines), `ledger_count` (ledgers at and under a node), and the chart's `group_count`, `ledger_count`, `ungrouped_count`.
+
+### Report trees
+
+The chart's `tree` and the trial balance's, balance sheet's and profit and loss's node lists share one node shape: `kind` (`'group'` or `'ledger'`, and `'ungrouped'` for the node that holds what lost its group), `guid`, `name`, `parent`, `type`, `primary`, `opening_paise`, `closing_paise`, `lines`, `ledger_count`, `sort_position`, and `children` (groups in Tally's order, then ledgers by name; empty on a ledger). Cash flow isn't a tree: its `groups[]` each hold `group` (a `{guid, name}`), their flows, and `ledgers`, a list of `{ledger, inflow_paise, outflow_paise}`.
+
+A report over a period answers `date_from` and `date_to`, as it takes them; one at a date answers `date`. Empty values are `null`, never `''`, in the API and in the page-only readers.
 
 ## The readers and their database
 

@@ -102,7 +102,7 @@ describe.each(DATABASES)('reports, on %s', (database) => {
         ['Indirect Expenses', -50],
         ['Profit & Loss A/c', 300],
       ]);
-      expect(tb.debit_paise).toBe(140500);
+      expect(tb.debit_paise).toBe(-140500);
       expect(tb.credit_paise).toBe(140500);
     });
 
@@ -123,7 +123,7 @@ describe.each(DATABASES)('reports, on %s', (database) => {
       expect(names(bs.assets)).toEqual([['Current Assets', -1255]]);
       expect(bs.profit_and_loss).toEqual({ guid: 'l:Profit & Loss A/c', opening_paise: 30000, current_paise: -15000, closing_paise: 15000 });
       expect(bs.liabilities_paise).toBe(125500);
-      expect(bs.assets_paise).toBe(125500);
+      expect(bs.assets_paise).toBe(-125500);
       expect(bs.difference_paise).toBe(0);
     });
 
@@ -134,7 +134,8 @@ describe.each(DATABASES)('reports, on %s', (database) => {
 
   describe('profit and loss', () => {
     it('splits the trading account from indirect items, leaving out what does not post', async () => {
-      const pl = await read(readProfitAndLoss, { from: '2025-04-01', to: '2025-05-31' });
+      const pl = await read(readProfitAndLoss, { date_from: '2025-04-01', date_to: '2025-05-31' });
+      expect([pl.date_from, pl.date_to]).toEqual(['2025-04-01', '2025-05-31']);
       expect(names(pl.trading.income)).toEqual([['Sales Accounts', 200]]);
       expect(names(pl.trading.expense)).toEqual([['Purchase Accounts', -100]]);
       expect(names(pl.indirect.income)).toEqual([]);
@@ -146,16 +147,17 @@ describe.each(DATABASES)('reports, on %s', (database) => {
 
   describe('cash flow', () => {
     it("shows each other side's line as cash in or out, nets transfers between cash and bank, and ends at the closing cash", async () => {
-      const cf = await read(readCashFlow, { from: '2025-04-01', to: '2025-04-30' });
+      const cf = await read(readCashFlow, { date_from: '2025-04-01', date_to: '2025-04-30' });
+      expect([cf.date_from, cf.date_to]).toEqual(['2025-04-01', '2025-04-30']);
       expect(cf.accounts).toEqual([
-        { ledger: { guid: 'l:Cash', name: 'Cash' }, opening_paise: 0, closing_paise: 2000 },
-        { ledger: { guid: 'l:HDFC Bank', name: 'HDFC Bank' }, opening_paise: 130000, closing_paise: 123500 },
+        { ledger: { guid: 'l:Cash', name: 'Cash' }, opening_paise: 0, closing_paise: -2000 },
+        { ledger: { guid: 'l:HDFC Bank', name: 'HDFC Bank' }, opening_paise: -130000, closing_paise: -123500 },
       ]);
       expect(cf.groups).toEqual([
         { group: { guid: 'g:Duties & Taxes', name: 'Duties & Taxes' }, inflow_paise: 500, outflow_paise: 0, ledgers: [{ ledger: { guid: 'l:TDS Payable', name: 'TDS Payable' }, inflow_paise: 500, outflow_paise: 0 }] },
-        { group: { guid: 'g:Indirect Expenses', name: 'Indirect Expenses' }, inflow_paise: 0, outflow_paise: 5000, ledgers: [{ ledger: { guid: 'l:Rent', name: 'Rent' }, inflow_paise: 0, outflow_paise: 5000 }] },
+        { group: { guid: 'g:Indirect Expenses', name: 'Indirect Expenses' }, inflow_paise: 0, outflow_paise: -5000, ledgers: [{ ledger: { guid: 'l:Rent', name: 'Rent' }, inflow_paise: 0, outflow_paise: -5000 }] },
       ]);
-      expect([cf.opening_paise, cf.inflow_paise, cf.outflow_paise, cf.closing_paise]).toEqual([130000, 500, 5000, 125500]);
+      expect([cf.opening_paise, cf.inflow_paise, cf.outflow_paise, cf.closing_paise]).toEqual([-130000, 500, -5000, -125500]);
     });
   });
 

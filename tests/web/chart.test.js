@@ -118,9 +118,9 @@ describe.each(DATABASES)('the chart of accounts, on %s', (database) => {
   });
 
   it('rolls ledger figures up through every group above them', async () => {
-    expect(find(chart.tree, 'Current Liabilities')).toMatchObject({ opening_paise: 0, closing_paise: 40000, lines: 2, ledgers: 2 });
-    expect(find(chart.tree, 'Payable-MSME')).toMatchObject({ closing_paise: 30000, lines: 1, ledgers: 1 });
-    expect(find(chart.tree, 'Current Assets')).toMatchObject({ opening_paise: -100000, closing_paise: -90000, lines: 2, ledgers: 2 });
+    expect(find(chart.tree, 'Current Liabilities')).toMatchObject({ opening_paise: 0, closing_paise: 40000, lines: 2, ledger_count: 2 });
+    expect(find(chart.tree, 'Payable-MSME')).toMatchObject({ closing_paise: 30000, lines: 1, ledger_count: 1 });
+    expect(find(chart.tree, 'Current Assets')).toMatchObject({ opening_paise: -100000, closing_paise: -90000, lines: 2, ledger_count: 2 });
   });
 
   it('keeps a ledger with no lines', async () => {
@@ -131,7 +131,7 @@ describe.each(DATABASES)('the chart of accounts, on %s', (database) => {
     const ungrouped = chart.tree.at(-1);
     expect(ungrouped.children.map((n) => n.name)).toEqual(['Orphan Group', 'Lost Ledger']);
     expect(find(ungrouped.children, 'Orphan Ledger')).toBeTruthy();
-    expect(chart.counts).toEqual({ groups: 10, ledgers: 10, ungrouped: 2 });
+    expect([chart.group_count, chart.ledger_count, chart.ungrouped_count]).toEqual([10, 10, 2]);
   });
 
   it('places every group and ledger in the tree exactly once', async () => {

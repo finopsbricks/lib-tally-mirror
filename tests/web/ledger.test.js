@@ -100,7 +100,7 @@ describe.each(DATABASES)('ledgers, on %s', (database) => {
         ['2025-04-02', 'Journal', 50000, true, 150000],
       ]);
       expect(vendor.entries[2].particulars).toEqual([{ guid: 'l-bank', name: 'HDFC Bank' }]);
-      expect(vendor.totals).toEqual({ opening_paise: 100000, debit_paise: 80000, credit_paise: 50000, closing_paise: 70000, lines: 4 });
+      expect(vendor.totals).toEqual({ opening_paise: 100000, debit_paise: -80000, credit_paise: 50000, closing_paise: 70000, lines: 4 });
     });
 
     it("carries a bank line's instrument", async () => {
@@ -136,6 +136,7 @@ describe.each(DATABASES)('ledgers, on %s', (database) => {
       expect(names(list)).toEqual(['Acme Supplies', 'HDFC Bank', 'Rent']);
       expect(list.rows[0]).toEqual({ guid: 'l-vendor', name: 'Acme Supplies', group: { guid: 'g-msme', name: 'Payable-MSME' }, type: 'liability', closing_paise: 70000, lines: 4, gstin: '27AAACA0000A1Z5' });
       expect(list.groups.map((g) => g.name)).toContain('Sundry Creditors#');
+      expect(list.rows.find((r) => r.name === 'Rent')?.gstin).toBeNull();
     });
 
     it('filters by a group, taking in every group under it', async () => {

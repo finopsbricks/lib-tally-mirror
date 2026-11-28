@@ -56,7 +56,7 @@ export async function readGroup(db, group_guid) {
  * @property {Ref|null} parent - null for a primary group
  * @property {import('./chart.js').AccountType|null} type
  * @property {number} closing_paise - rolled up from the ledgers under it
- * @property {number} ledgers - ledgers anywhere under it
+ * @property {number} ledger_count - ledgers anywhere under it
  * @property {number} lines
  */
 
@@ -85,7 +85,7 @@ export async function readGroups(db, { q = '', type = '', group = '', sort = 'na
       parent: path.at(-1) ?? null,
       type: node.type,
       closing_paise: node.closing_paise,
-      ledgers: node.ledgers,
+      ledger_count: node.ledger_count,
       lines: node.lines,
     }));
   sortRows(
@@ -95,7 +95,7 @@ export async function readGroups(db, { q = '', type = '', group = '', sort = 'na
       parent: (a, b) => (a.parent?.name ?? '').localeCompare(b.parent?.name ?? ''),
       type: (a, b) => TYPE_ORDER.indexOf(/** @type {any} */ (a.type)) - TYPE_ORDER.indexOf(/** @type {any} */ (b.type)),
       closing: (a, b) => a.closing_paise - b.closing_paise,
-      ledgers: (a, b) => a.ledgers - b.ledgers,
+      ledgers: (a, b) => a.ledger_count - b.ledger_count,
       lines: (a, b) => a.lines - b.lines,
     },
     sort,

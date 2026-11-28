@@ -44,8 +44,8 @@ const READS = [
   ['readMasterObject group', (db) => readMasterObject(db, 'groups', 'demo-g-sundry-creditors')],
   ['readTrialBalance', (db) => readTrialBalance(db, { date: '2026-06-30' })],
   ['readBalanceSheet', (db) => readBalanceSheet(db, { date: '2026-05-15' })],
-  ['readProfitAndLoss', (db) => readProfitAndLoss(db, { from: '2026-04-01', to: '2026-06-30' })],
-  ['readCashFlow', (db) => readCashFlow(db, { from: '2026-04-01', to: '2026-06-30' })],
+  ['readProfitAndLoss', (db) => readProfitAndLoss(db, { date_from: '2026-04-01', date_to: '2026-06-30' })],
+  ['readCashFlow', (db) => readCashFlow(db, { date_from: '2026-04-01', date_to: '2026-06-30' })],
 ];
 
 describe('every reader on SQLite and on Postgres', () => {

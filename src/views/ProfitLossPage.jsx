@@ -30,7 +30,7 @@ const result = (word, paise) => ({ label: `${word} ${paise < 0 ? 'loss' : 'profi
  */
 export default async function ProfitLossPage({ mirror, search = {} }) {
   const { date_from, date_to } = reportPeriod(search);
-  const report = await mirror.read((db) => readProfitAndLoss(db, { from: date_from, to: date_to }));
+  const report = await mirror.read((db) => readProfitAndLoss(db, { date_from, date_to }));
   if (!report) notFound();
 
   const { company_href } = mirror;

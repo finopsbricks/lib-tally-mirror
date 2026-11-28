@@ -28,7 +28,7 @@ export const UNGROUPED = 'Ungrouped';
  * @property {number} opening_paise - Tally's sign: negative is a debit
  * @property {number} closing_paise
  * @property {number} lines - trn_accounting rows
- * @property {number} ledgers - ledgers at and under this node (1 for a ledger)
+ * @property {number} ledger_count - ledgers at and under this node (1 for a ledger)
  * @property {number|null} sort_position - Tally's order of groups; null for a ledger and the ungrouped node
  * @property {ChartNode[]} children - groups in Tally's order, then ledgers by name
  */
@@ -50,7 +50,9 @@ export const UNGROUPED = 'Ungrouped';
  * @property {ChartNode[]} tree - primary groups by type (TYPE_ORDER), in Tally's order within a type,
  *   then Profit & Loss A/c, then Ungrouped if any
  * @property {ChartRow[]} rows - every group and ledger, by name
- * @property {{groups: number, ledgers: number, ungrouped: number}} counts
+ * @property {number} group_count
+ * @property {number} ledger_count
+ * @property {number} ungrouped_count - groups and ledgers whose parent group isn't in the mirror, under the ungrouped node
  * @property {number} closing_net_paise - every ledger's closing, summed. Not zero: Profit &
  *   Loss A/c's closing carries the period's profit, which the income and expense ledgers carry too.
  * @property {number} profit_paise - the period's profit: the income and expense ledgers' movement
@@ -71,7 +73,7 @@ export function groupType(group) {
  * @param {Partial<ChartNode> & {kind: ChartNode['kind'], name: string}} fields
  * @returns {ChartNode}
  */
-const node = (fields) => ({ guid: null, parent: null, type: null, primary: null, opening_paise: 0, closing_paise: 0, lines: 0, ledgers: 0, sort_position: null, children: [], ...fields });
+const node = (fields) => ({ guid: null, parent: null, type: null, primary: null, opening_paise: 0, closing_paise: 0, lines: 0, ledger_count: 0, sort_position: null, children: [], ...fields });
 
 /**
  * Sets each node's type and primary group from the top down, then sums figures from the bottom up.
@@ -88,7 +90,7 @@ function settle(current, type, primary) {
     current.opening_paise += child.opening_paise;
     current.closing_paise += child.closing_paise;
     current.lines += child.lines;
-    current.ledgers += child.ledgers;
+    current.ledger_count += child.ledger_count;
   }
   current.children.sort((a, b) => {
     if ((a.kind === 'ledger') !== (b.kind === 'ledger')) return a.kind === 'ledger' ? 1 : -1;
@@ -132,7 +134,7 @@ export function buildChart({ groups, ledgers, lines }) {
       opening_paise: Number(ledger.opening_balance_paise ?? 0),
       closing_paise: Number(ledger.closing_balance_paise ?? 0),
       lines: lines.get(name) ?? 0,
-      ledgers: 1,
+      ledger_count: 1,
     });
   });
   for (const ledger of ledger_nodes) {
@@ -158,7 +160,9 @@ export function buildChart({ groups, ledgers, lines }) {
   return {
     tree,
     rows,
-    counts: { groups: group_nodes.size, ledgers: ledger_nodes.length, ungrouped: ungrouped.children.length },
+    group_count: group_nodes.size,
+    ledger_count: ledger_nodes.length,
+    ungrouped_count: ungrouped.children.length,
     closing_net_paise: ledger_nodes.reduce((sum, l) => sum + l.closing_paise, 0),
     profit_paise: ledger_nodes.filter((l) => revenue.has(l.name)).reduce((sum, l) => sum + l.closing_paise - l.opening_paise, 0),
   };

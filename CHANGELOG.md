@@ -2,6 +2,21 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0] - 2026-11-29
+
+Answers change (the mirror spec's open items). No shape change: `MIRROR_SCHEMA_VERSION` stays 6. The pages look as they did: their presentation adapts to the new signs.
+
+### Changed
+
+- Profit and loss and cash flow answer `date_from` and `date_to` (were `from` and `to`), as their parameters. `readProfitAndLoss` and `readCashFlow` take `{date_from, date_to}`.
+- Every view's amounts are in Tally's sign (a debit is negative), as the objects' are (README, "The views' amounts"):
+  - cash flow: `accounts[].opening_paise` and `closing_paise`, and the totals `opening_paise` and `closing_paise`, are cash and bank balances in Tally's sign (money held is negative; was positive). `outflow_paise` (each group, ledger and the total) is the other side's debits, negative (was positive); `inflow_paise` stays positive. `closing_paise = opening_paise - (inflow_paise + outflow_paise)`.
+  - balance sheet: `assets_paise` is negative (was positive); `liabilities_paise` stays positive; `difference_paise` is `liabilities_paise + assets_paise` (same value as before).
+  - trial balance: `debit_paise` is negative (was positive); `debit_paise + credit_paise` is 0 when it agrees.
+  - a ledger's `totals.debit_paise` (`ledgers/:guid`, `readLedger`) is negative (was positive).
+- One shape for report trees: a node's count of ledgers is `ledger_count` (was `ledgers`), on the chart's, trial balance's, balance sheet's and P&L's nodes and on the groups list's rows; the chart's `counts: {groups, ledgers, ungrouped}` is `group_count`, `ledger_count`, `ungrouped_count`. Ledgers sit in `children` beside groups, told apart by `kind`, as before. Cash flow's `groups[].ledgers` stays a list.
+- Page-only readers give `null` for an empty value, not `''`: the day book's `date`, `voucher_number` and `narration`; the ledger list's `gstin`; a voucher type row's `numbering_method`; a cost centre's allocations' `date` and `voucher_number`. `textOf` moved to `web/query.js`.
+
 ## [0.4.0] - 2026-11-28
 
 No shape change: `MIRROR_SCHEMA_VERSION` stays 6.

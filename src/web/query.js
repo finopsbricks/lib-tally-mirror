@@ -80,6 +80,9 @@ export function pageOf(rows, page) {
   return { rows: rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE), total: rows.length, page: current, page_size: PAGE_SIZE };
 }
 
+/** A text value, null for none, as every empty value in the mirror's answers. @param {unknown} value @returns {string|null} */
+export const textOf = (value) => (value === null || value === undefined || value === '' ? null : String(value));
+
 /** @param {string} text */
 export const needleOf = (text) => String(text ?? '').trim().toLowerCase();
 

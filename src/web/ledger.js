@@ -6,7 +6,7 @@
 import { nonPostingVoucherTypes } from '../books.js';
 import { readChart, TYPE_ORDER } from './chart.js';
 import { withOpeningBills } from './model.js';
-import { PAGE_SIZE, placeholders } from './query.js';
+import { PAGE_SIZE, placeholders, textOf } from './query.js';
 
 export { PAGE_SIZE };
 
@@ -26,8 +26,6 @@ const SECTION_OF_BUILT_IN = {
 
 /** @typedef {import('./query.js').Ref} Ref */
 
-/** A text value, null for none. @param {unknown} value @returns {string|null} */
-const textOf = (value) => (value === null || value === undefined || value === '' ? null : String(value));
 /** @typedef {import('./query.js').MirrorDb} MirrorDb */
 
 /**
@@ -63,7 +61,8 @@ const textOf = (value) => (value === null || value === undefined || value === ''
  * @property {import('./chart.js').AccountType|null} type
  * @property {DetailSection[]} sections - from the built-in groups on its branch
  * @property {{opening_paise: number, debit_paise: number, credit_paise: number, closing_paise: number, lines: number}} totals
- *   debit and credit count posting lines; closing is Tally's own
+ *   debit and credit sum the posting lines, in Tally's sign (debit_paise negative, credit_paise positive), so
+ *   opening + debit + credit is the running balance's end; closing is Tally's own
  * @property {LedgerEntry[]} entries - one page, newest first
  * @property {number} page
  * @property {number} page_size
@@ -106,7 +105,7 @@ export async function readLedgerEntries(db, ledger) {
     const posts = Boolean(Number(l.is_accounting_voucher)) && !non_posting.has(String(l.voucher_type));
     if (posts) {
       running += amount;
-      if (amount < 0) debit -= amount;
+      if (amount < 0) debit += amount;
       else credit += amount;
     }
     return {
@@ -288,7 +287,7 @@ async function readCostCentres(db, ledger_name, posting_vouchers) {
  * @property {import('./chart.js').AccountType|null} type
  * @property {number} closing_paise
  * @property {number} lines
- * @property {string} gstin
+ * @property {string|null} gstin - null for none
  */
 
 /** Columns the ledger list sorts by. */
@@ -358,7 +357,7 @@ export async function readLedgers(db, { q = '', type = '', group = '', sort = 'n
       type: r.type,
       closing_paise: r.closing_paise,
       lines: r.lines,
-      gstin: String(extra.get(r.guid)?.gstin ?? ''),
+      gstin: textOf(extra.get(r.guid)?.gstin),
     }));
 
   /** @type {Record<typeof LEDGER_SORTS[number], (a: LedgerListRow, b: LedgerListRow) => number>} */

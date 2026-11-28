@@ -210,7 +210,7 @@ function BalanceCard({ totals, lines }) {
         </div>
         <div className={row}>
           <dt className="text-muted-foreground">Total Dr</dt>
-          <dd className="tabular-nums">{formatMoney(totals.debit_paise).replace(/ Cr$/, '')}</dd>
+          <dd className="tabular-nums">{formatMoney(0 - totals.debit_paise).replace(/ Cr$/, '')}</dd>
         </div>
         <div className={row}>
           <dt className="text-muted-foreground">Total Cr</dt>

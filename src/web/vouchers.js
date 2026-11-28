@@ -5,7 +5,7 @@
 import { NON_POSTING_BASE_TYPES } from '../books.js';
 import { readChart } from './chart.js';
 import { formatVoucherType, withLedgerEntries } from './model.js';
-import { matches, needleOf, pageOf, postsTest, refsOf, sortRows } from './query.js';
+import { matches, needleOf, pageOf, postsTest, refsOf, sortRows, textOf } from './query.js';
 
 /** @typedef {import('./query.js').Ref} Ref */
 /** @typedef {import('./query.js').MirrorDb} MirrorDb */
@@ -104,11 +104,11 @@ function chains(types) {
 /**
  * @typedef {Object} VoucherRow - one voucher in the day book
  * @property {string} guid
- * @property {string} date
+ * @property {string|null} date
  * @property {Ref|null} voucher_type
- * @property {string} voucher_number
+ * @property {string|null} voucher_number
  * @property {Ref|null} party - the party ledger, when Tally names one
- * @property {string} narration
+ * @property {string|null} narration
  * @property {number} amount_paise - the voucher's total: its debit lines, unsigned
  * @property {boolean} posts - false when it doesn't reach the books
  */
@@ -155,22 +155,22 @@ export async function readVouchers(db, { from = '', to = '', type = '', party = 
     .map((v) => ({
       pull_order: Number(v.pull_order),
       guid: String(v.guid),
-      date: String(v.date ?? ''),
+      date: textOf(v.date),
       voucher_type: type_ref(v.voucher_type),
-      voucher_number: String(v.voucher_number ?? ''),
+      voucher_number: textOf(v.voucher_number),
       party: ledger_ref(v.party_ledger),
-      narration: String(v.narration ?? ''),
+      narration: textOf(v.narration),
       amount_paise: debits.get(String(v.guid)) ?? 0,
       posts: posts(v),
     }));
   // The pull's order is Tally's within a day (tally-sync docs/architecture/mirror-tables.md#order).
-  const in_order = (/** @type {typeof rows[number]} */ a, /** @type {typeof rows[number]} */ b) => a.date.localeCompare(b.date) || a.pull_order - b.pull_order;
+  const in_order = (/** @type {typeof rows[number]} */ a, /** @type {typeof rows[number]} */ b) => (a.date ?? '').localeCompare(b.date ?? '') || a.pull_order - b.pull_order;
   sortRows(
     rows,
     {
       date: in_order,
       type: (a, b) => (a.voucher_type?.name ?? '').localeCompare(b.voucher_type?.name ?? ''),
-      number: (a, b) => a.voucher_number.localeCompare(b.voucher_number, undefined, { numeric: true }),
+      number: (a, b) => (a.voucher_number ?? '').localeCompare(b.voucher_number ?? '', undefined, { numeric: true }),
       party: (a, b) => (a.party?.name ?? '').localeCompare(b.party?.name ?? ''),
       amount: (a, b) => a.amount_paise - b.amount_paise,
     },
@@ -193,7 +193,7 @@ export async function readVouchers(db, { from = '', to = '', type = '', party = 
  * @property {Ref|null} built_on - the type it's built on; null for a built-in type
  * @property {string} base - the built-in type at the end of the chain
  * @property {boolean} posts - false when its base type keeps it out of the books (Memorandum, Reversing Journal)
- * @property {string} numbering_method
+ * @property {string|null} numbering_method - null for none
  * @property {number} vouchers - vouchers of this type itself
  */
 
@@ -219,7 +219,7 @@ async function voucherTypeRows(db) {
       built_on: chain.length > 1 ? ref(chain[1]) : null,
       base,
       posts: !NON_POSTING_BASE_TYPES.includes(base),
-      numbering_method: String(t.numbering_method ?? ''),
+      numbering_method: textOf(t.numbering_method),
       vouchers: counts.get(String(t.name)) ?? 0,
     };
   });
