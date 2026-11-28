@@ -121,16 +121,21 @@ export function SummaryLines({ lines, label }) {
 }
 
 /**
- * What a report page shows while its company's mirror is in an older shape, as the chart's
- * page does.
- * @param {{what: string}} props - the report, as the message names it ("trial balance")
+ * What a page shows while its company's mirror can't be read yet. The words are the local
+ * mirror's (an older tally-sync wrote the file) unless `title` and `message` give the mirror's
+ * own (the cloud's: waiting for the agent's next upload).
+ * @param {{what?: string, plural?: boolean, title?: string, message?: string|React.ReactElement}} props -
+ *   `what` is what the page shows, as the message names it ("trial balance", "ledgers" with `plural`)
  */
-export function WaitingForSync({ what }) {
+export function WaitingForSync({ what = 'page', plural = false, title = 'Waiting for the next sync', message }) {
   return (
     <AlertBox
       color="info"
-      title="Waiting for the next sync"
-      message={`An older version of tally-sync wrote this company's mirror. The next sync, in a few minutes, rewrites it, and the ${what} shows here then.`}
+      title={title}
+      message={
+        message ??
+        `An older version of tally-sync wrote this company's mirror. The next sync, in a few minutes, rewrites it, and the ${what} ${plural ? 'show' : 'shows'} here then.`
+      }
     />
   );
 }

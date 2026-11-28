@@ -30,11 +30,12 @@ import CompanySwitcher, { companyHref } from './CompanySwitcher.jsx';
 /**
  * A company's pages, by section. Each later page is one line here. List only pages that
  * exist. Overview's section has no label: the switcher above it names the company. The
- * Reports index is reached from each report's breadcrumbs.
- * @param {string} href the company's page, `/companies/<guid>`
+ * Reports index is reached from each report's breadcrumbs. The cloud mirror's sidebar lists
+ * the same sections from its org's base, then its own.
+ * @param {string} href the company's page: `/companies/<guid>`, or `/orgs/<o_id>` in the cloud
  * @returns {NavSection[]}
  */
-function companySections(href) {
+export function companySections(href) {
   return [
     { label: '', items: [{ title: 'Overview', url: href, icon: Gauge, exact: true }] },
     {
@@ -127,7 +128,7 @@ export default function AppSidebar({ companies, version }) {
  * current item of its set, not the current page.
  * @param {{label: string, items: (NavLink & {active: boolean})[], onNavigate: () => void}} props
  */
-function NavGroup({ label, items, onNavigate }) {
+export function NavGroup({ label, items, onNavigate }) {
   const pathname = usePathname();
   return (
     <SidebarGroup>

@@ -4,7 +4,10 @@
 
 const RUPEES = new Intl.NumberFormat('en-IN');
 const DATE = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-const DATE_UTC = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+// en-IN's short months, written out: the browser's Intl isn't the server's (Safari writes
+// September as "Sep", Node and Chrome "Sept"), and a date a client component formats must
+// match the server's text or the page fails to hydrate (React #418).
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
 const TIME = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
 
 /**
@@ -55,7 +58,8 @@ export function drCr(paise) {
 export function formatDate(date) {
   if (!date) return '';
   const parsed = new Date(`${date}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? String(date) : DATE_UTC.format(parsed);
+  if (Number.isNaN(parsed.getTime())) return String(date);
+  return `${parsed.getUTCDate()} ${MONTHS[parsed.getUTCMonth()]} ${parsed.getUTCFullYear()}`;
 }
 
 /**

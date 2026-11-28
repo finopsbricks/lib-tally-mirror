@@ -23,10 +23,24 @@ The components need the app's `react`, `next` and `@fob/lib-ui` (in `transpilePa
 | `@fob/lib-tally-mirror/sql/postgres.sql` | the Postgres DDL, generated, for psql |
 | `@fob/lib-tally-mirror/db/sqlite.js` | a company file: `replaceMirror`, `withMirror(file, read)`, `readCompanyMirror(file)`, `sqliteMirrorDb`, `openSqlite`, `readSchemaVersion` |
 | `@fob/lib-tally-mirror/db/postgres.js` | an org in the cloud: `withOrgMirror(pool, org, read)`, `postgresMirrorDb`, `positionalSql` |
-| `@fob/lib-tally-mirror/web/*.js` | the readers over a `MirrorDb` (`chart`, `group`, `ledger`, `vouchers`, `costCentres`, `reports`, `model`, `query`) and their helpers (`format`, `period`) |
+| `@fob/lib-tally-mirror/web/*.js` | the readers over a `MirrorDb` (`chart`, `group`, `ledger`, `vouchers`, `costCentres`, `reports`, `model`, `query`, `company`: the overview's `readCompanyMirror(db)`) and their helpers (`format`, `period`) |
 | `@fob/lib-tally-mirror/api/*.js` | the API handlers (`handlers.js`) and the envelope (`envelope.js`), framework-free: `{status, body}` |
 | `@fob/lib-tally-mirror/books.js` | which vouchers reach the books; `PROFIT_AND_LOSS`; the tie-out's types |
-| `@fob/lib-tally-mirror/components/*.jsx` | the page parts (tables, trees, report parts, sidebar), with stories |
+| `@fob/lib-tally-mirror/components/*.jsx` | the page parts (tables, trees, report parts, sidebar and its `companySections(href)` and `NavGroup`), with stories |
+| `@fob/lib-tally-mirror/views/*.jsx` | the pages themselves, which both mirrors mount (below) |
+
+## The pages
+
+`views/` holds one async server component per page: `OverviewPage`, `ChartPage`, `GroupsPage`, `GroupPage`, `LedgersPage`, `LedgerPage`, `VoucherTypesPage`, `VoucherTypePage`, `CostCategoriesPage`, `CostCategoryPage`, `CostCentresPage`, `CostCentrePage`, `VouchersPage`, `VoucherPage`, `ReportsPage`, `TrialBalancePage`, `BalanceSheetPage`, `ProfitLossPage` and `CashFlowPage`. An app's page file resolves its company, builds a `Mirror` (`views/mirror.js`) and renders the view:
+
+```jsx
+// tally-sync: src/app/companies/[guid]/ledgers/[ledger_guid]/page.jsx
+export default async function Page({ params, searchParams }) {
+  return <LedgerPage mirror={await companyMirror(params)} ledger_guid={(await params).ledger_guid} search={await searchParams} />;
+}
+```
+
+A `Mirror` is what differs between the mirrors: `read(reader)` (the reader's answer, `null` for no such company, `'outdated'` while it can't be read), `company_href` (`/companies/<guid>` or `/orgs/<o_id>`), `crumbs` down to the company, `waiting` (the waiting state in the mirror's words; the local mirror's `WaitingForSync` when not given) and `scroll_area` (the shell scrolls an inner area, not the document). A list or report takes the URL's `search`; a detail page its object's GUID as in the URL. `OverviewPage` takes the company's `readCompanyMirror` answer and slots for each mirror's own parts (`notice`, `health`, `history`).
 
 ## The API
 

@@ -36,6 +36,11 @@ describe('drCr', () => {
 describe('dates and times', () => {
   it('writes a Tally date as day, month and year', () => {
     expect(formatDate('2025-04-01')).toBe('1 Apr 2025');
+    // Written out, not left to Intl: Safari's en-IN writes "Sep", Node's "Sept", and a date a
+    // client component formats must read the same on the server and the phone.
+    expect(formatDate('2025-09-15')).toBe('15 Sept 2025');
+    expect(formatDate('2026-12-31')).toBe('31 Dec 2026');
+    expect(formatDate('not a date')).toBe('not a date');
     expect(formatDate(null)).toBe('');
   });
 

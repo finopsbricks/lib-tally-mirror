@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { COMPANY_TABLE_SQL, MIRROR_SCHEMA_VERSION, columnName, columnValue, createTableSql } from '../shape/schema.js';
-import { readCompany } from '../web/model.js';
+import { readCompanyMirror as readMirrorSummary } from '../web/company.js';
 
 /** @typedef {import('../web/query.js').MirrorDb} MirrorDb */
 
@@ -138,16 +138,10 @@ function mirrorTables(sqlite) {
     });
 }
 
-/**
- * @typedef {Object} CompanyMirror
- * @property {import('../web/model.js').Company} company
- * @property {import('../web/model.js').AsOf} as_of
- * @property {import('../books.js').TieOut|null} tie_out - the sync's whole tie-out, as the overview shows it
- * @property {{name: string, kind: 'master'|'transaction', rows: number}[]} tables
- */
+/** @typedef {import('../web/company.js').CompanyMirror} CompanyMirror */
 
 /**
- * A company file: the company, its last sync, and its tables' sizes. Reads a file of any schema
+ * A company file: the company, its last sync, and every table's size. Reads a file of any schema
  * version, since the company table's shape doesn't change with the definitions.
  * @param {string} file
  * @returns {Promise<CompanyMirror|null>} null when there is no file yet
@@ -156,15 +150,10 @@ export async function readCompanyMirror(file) {
   if (!fs.existsSync(file)) return null;
   const sqlite = openSqlite(file, { readonly: true });
   try {
-    const found = await readCompany(sqliteMirrorDb(sqlite));
-    if (!found) return null;
-    const row = sqlite.prepare('SELECT tie_out_json FROM company').get();
-    const tables = mirrorTables(sqlite).map((table) => ({
-      name: table.name,
-      kind: table.kind,
-      rows: Number(sqlite.prepare(`SELECT count(*) AS n FROM "${table.name}"`).get()?.n ?? 0),
-    }));
-    return { ...found, tie_out: row?.tie_out_json ? JSON.parse(String(row.tie_out_json)) : null, tables };
+    return await readMirrorSummary(
+      sqliteMirrorDb(sqlite),
+      mirrorTables(sqlite).map((table) => table.name),
+    );
   } finally {
     sqlite.close();
   }

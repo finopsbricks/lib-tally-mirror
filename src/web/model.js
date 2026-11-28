@@ -282,13 +282,12 @@ export const formatGroup = (row) => /** @type {Group} */ (pick(row, GROUP_FIELDS
  * @param {Record<string, unknown>[]} opening_bills - its mst_opening_bill_allocation rows
  * @returns {Ledger}
  */
-export const formatLedger = (row, opening_bills) =>
-  /** @type {Ledger} */ ({
-    ...pick(row, LEDGER_FIELDS),
-    // Tally's $$Number of an empty credit period is 0: none set.
-    bill_credit_period: Number(row.bill_credit_period) || null,
-    opening_bills: opening_bills.map((b) => pick(b, OPENING_BILL_FIELDS)),
-  });
+export const formatLedger = (row, opening_bills) => ({
+  .../** @type {Ledger} */ (pick(row, LEDGER_FIELDS)),
+  // Tally's $$Number of an empty credit period is 0: none set.
+  bill_credit_period: Number(row.bill_credit_period) || null,
+  opening_bills: opening_bills.map((b) => /** @type {OpeningBill} */ (pick(b, OPENING_BILL_FIELDS))),
+});
 
 /** @param {Record<string, unknown>} row @returns {VoucherType} */
 export const formatVoucherType = (row) => /** @type {VoucherType} */ (pick(row, VOUCHER_TYPE_FIELDS));

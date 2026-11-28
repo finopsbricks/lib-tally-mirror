@@ -8,8 +8,8 @@ Guidance for Claude Code when working with this package.
 
 ### Related Repositories
 
-- **`apps/tally-sync`**: the local mirror (SQLite). Keeps the pull from Tally, the tie-out, `agent.db` and its own frame (company switcher, `/companies/[guid]/…` pages and routes).
-- **`apps/tally.finopsbricks.com`**: the cloud mirror (Postgres). Keeps the load of uploaded company files, auth, org shell and its routes.
+- **`apps/tally-sync`**: the local mirror (SQLite). Keeps the pull from Tally, the tie-out, `agent.db` and its own frame (company switcher, `/companies/[guid]/…` page files that mount `views/`, routes).
+- **`apps/tally.finopsbricks.com`**: the cloud mirror (Postgres). Keeps the load of uploaded company files, auth, org shell and its routes; its `/orgs/[o_id]/…` page files mount `views/` too.
 - **`lib/lib-ui`**: the components' design system.
 
 ## Rules
@@ -18,3 +18,4 @@ Guidance for Claude Code when working with this package.
 - Every reader test runs on both databases (`tests/helpers/mirrors.js`); the Postgres load inserts rows in reverse to catch reliance on insertion order.
 - After changing `src/shape/definitions.yaml` or `src/shape/`, run `npm run gen`; a shape change raises `MIRROR_SCHEMA_VERSION`.
 - ES modules, JSDoc, `// @ts-check`, as in tally-sync. Components are `.jsx`.
+- A page's body lives in `src/views/`, not in the apps: an app's page file only builds a `Mirror` (`views/mirror.js`) and renders the view. What differs between the mirrors goes through the `Mirror` or a slot, never a copy.

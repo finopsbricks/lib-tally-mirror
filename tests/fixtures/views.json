@@ -1,0 +1,672 @@
+{
+ "company": {
+  "company": {
+   "guid": "demo-traders-guid",
+   "name": "Demo Traders Pvt Ltd",
+   "books_from": "2026-04-01",
+   "last_voucher_date": "2026-06-10"
+  },
+  "as_of": {
+   "synced_at": "2026-07-01T06:30:00.000Z",
+   "tie_out": {
+    "matched": true,
+    "differences": []
+   }
+  },
+  "tie_out": {
+   "matched": true,
+   "ledgers": 10,
+   "differences": [],
+   "profit_and_loss": null,
+   "vouchers_left_out": 1
+  },
+  "tables": [
+   {
+    "name": "mst_group",
+    "kind": "master",
+    "rows": 11
+   },
+   {
+    "name": "mst_ledger",
+    "kind": "master",
+    "rows": 10
+   },
+   {
+    "name": "mst_vouchertype",
+    "kind": "master",
+    "rows": 7
+   },
+   {
+    "name": "mst_cost_category",
+    "kind": "master",
+    "rows": 1
+   },
+   {
+    "name": "mst_cost_centre",
+    "kind": "master",
+    "rows": 3
+   },
+   {
+    "name": "trn_voucher",
+    "kind": "transaction",
+    "rows": 7
+   }
+  ]
+ },
+ "ledgers": {
+  "rows": [
+   {
+    "guid": "demo-l-acme-logistics",
+    "name": "Acme Logistics",
+    "group": {
+     "guid": "demo-g-sundry-creditors",
+     "name": "Sundry Creditors"
+    },
+    "type": "liability",
+    "closing_paise": 50000,
+    "lines": 3,
+    "gstin": "27AAAFA1234B1Z5"
+   },
+   {
+    "guid": "demo-l-bharat-retail",
+    "name": "Bharat Retail",
+    "group": {
+     "guid": "demo-g-sundry-debtors",
+     "name": "Sundry Debtors"
+    },
+    "type": "asset",
+    "closing_paise": 0,
+    "lines": 2,
+    "gstin": "27AAACB5678C1Z2"
+   },
+   {
+    "guid": "demo-l-capital",
+    "name": "Capital",
+    "group": {
+     "guid": "demo-g-capital-account",
+     "name": "Capital Account"
+    },
+    "type": "liability",
+    "closing_paise": 100000000,
+    "lines": 0,
+    "gstin": ""
+   },
+   {
+    "guid": "demo-l-cash",
+    "name": "Cash",
+    "group": {
+     "guid": "demo-g-cash-in-hand",
+     "name": "Cash-in-Hand"
+    },
+    "type": "asset",
+    "closing_paise": -4682600,
+    "lines": 2,
+    "gstin": ""
+   },
+   {
+    "guid": "demo-l-courier-charges",
+    "name": "Courier Charges",
+    "group": {
+     "guid": "demo-g-indirect-expenses",
+     "name": "Indirect Expenses"
+    },
+    "type": "expense",
+    "closing_paise": -367400,
+    "lines": 2,
+    "gstin": ""
+   },
+   {
+    "guid": "demo-l-hdfc-current-a-c",
+    "name": "HDFC Current A/c",
+    "group": {
+     "guid": "demo-g-bank-accounts",
+     "name": "Bank Accounts"
+    },
+    "type": "asset",
+    "closing_paise": -101800000,
+    "lines": 2,
+    "gstin": ""
+   },
+   {
+    "guid": "demo-l-output-gst",
+    "name": "Output GST",
+    "group": {
+     "guid": "demo-g-duties-taxes",
+     "name": "Duties & Taxes"
+    },
+    "type": "liability",
+    "closing_paise": 1800000,
+    "lines": 1,
+    "gstin": ""
+   },
+   {
+    "guid": "demo-l-profit-loss-a-c",
+    "name": "Profit & Loss A/c",
+    "group": null,
+    "type": null,
+    "closing_paise": 0,
+    "lines": 0,
+    "gstin": ""
+   },
+   {
+    "guid": "demo-l-purchases",
+    "name": "Purchases",
+    "group": {
+     "guid": "demo-g-purchase-accounts",
+     "name": "Purchase Accounts"
+    },
+    "type": "expense",
+    "closing_paise": -5000000,
+    "lines": 1,
+    "gstin": ""
+   },
+   {
+    "guid": "demo-l-sales",
+    "name": "Sales",
+    "group": {
+     "guid": "demo-g-sales-accounts",
+     "name": "Sales Accounts"
+    },
+    "type": "income",
+    "closing_paise": 10000000,
+    "lines": 2,
+    "gstin": ""
+   }
+  ],
+  "total": 10,
+  "page": 1,
+  "page_size": 100,
+  "groups": [
+   {
+    "guid": "demo-g-bank-accounts",
+    "name": "Bank Accounts"
+   },
+   {
+    "guid": "demo-g-capital-account",
+    "name": "Capital Account"
+   },
+   {
+    "guid": "demo-g-cash-in-hand",
+    "name": "Cash-in-Hand"
+   },
+   {
+    "guid": "demo-g-current-assets",
+    "name": "Current Assets"
+   },
+   {
+    "guid": "demo-g-current-liabilities",
+    "name": "Current Liabilities"
+   },
+   {
+    "guid": "demo-g-duties-taxes",
+    "name": "Duties & Taxes"
+   },
+   {
+    "guid": "demo-g-indirect-expenses",
+    "name": "Indirect Expenses"
+   },
+   {
+    "guid": "demo-g-purchase-accounts",
+    "name": "Purchase Accounts"
+   },
+   {
+    "guid": "demo-g-sales-accounts",
+    "name": "Sales Accounts"
+   },
+   {
+    "guid": "demo-g-sundry-creditors",
+    "name": "Sundry Creditors"
+   },
+   {
+    "guid": "demo-g-sundry-debtors",
+    "name": "Sundry Debtors"
+   }
+  ]
+ },
+ "ledger_guid": "demo-l-acme-logistics",
+ "ledger": {
+  "ledger": {
+   "guid": "demo-l-acme-logistics",
+   "name": "Acme Logistics",
+   "parent": "Sundry Creditors",
+   "alias": null,
+   "description": null,
+   "notes": null,
+   "is_revenue": false,
+   "is_deemed_positive": false,
+   "is_bill_wise": true,
+   "is_cost_centres_on": false,
+   "opening_balance_paise": 2000000,
+   "closing_balance_paise": 50000,
+   "mailing_name": "Acme Logistics LLP",
+   "mailing_address": "12 Dock Road\nMumbai",
+   "mailing_state": "Maharashtra",
+   "mailing_country": "India",
+   "mailing_pincode": "400001",
+   "email": "accounts@acme.example",
+   "mobile": null,
+   "pan": "AAAFA1234B",
+   "gstin": "27AAAFA1234B1Z5",
+   "gst_registration_type": "Regular",
+   "gst_supply_type": null,
+   "gst_duty_head": null,
+   "bank_account_holder": null,
+   "bank_account_number": null,
+   "bank_ifsc": null,
+   "bank_swift": null,
+   "bank_name": null,
+   "bank_branch": null,
+   "bill_credit_period": 30,
+   "opening_bills": [
+    {
+     "name": "OB-1",
+     "bill_date": "2026-03-20",
+     "due_date": "2026-04-19",
+     "opening_balance_paise": 2000000,
+     "is_advance": false
+    }
+   ]
+  },
+  "path": [
+   {
+    "guid": "demo-g-current-liabilities",
+    "name": "Current Liabilities"
+   },
+   {
+    "guid": "demo-g-sundry-creditors",
+    "name": "Sundry Creditors"
+   }
+  ],
+  "type": "liability",
+  "sections": [
+   "party"
+  ],
+  "totals": {
+   "opening_paise": 2000000,
+   "debit_paise": 7000000,
+   "credit_paise": 5050000,
+   "closing_paise": 50000,
+   "lines": 3
+  },
+  "entries": [
+   {
+    "voucher_guid": "demo-v-journal-1",
+    "line": 2,
+    "date": "2026-06-01",
+    "voucher_type": "Journal",
+    "voucher_number": "1",
+    "narration": "Courier charges billed by Acme",
+    "amount_paise": 50000,
+    "posts": true,
+    "running_paise": 50000,
+    "particulars": [
+     {
+      "guid": "demo-l-courier-charges",
+      "name": "Courier Charges"
+     }
+    ],
+    "bank": null
+   },
+   {
+    "voucher_guid": "demo-v-payment-1",
+    "line": 1,
+    "date": "2026-04-15",
+    "voucher_type": "Bank Payment",
+    "voucher_number": "1",
+    "narration": "NEFT to Acme Logistics",
+    "amount_paise": -7000000,
+    "posts": true,
+    "running_paise": 0,
+    "particulars": [
+     {
+      "guid": "demo-l-hdfc-current-a-c",
+      "name": "HDFC Current A/c"
+     }
+    ],
+    "bank": null
+   },
+   {
+    "voucher_guid": "demo-v-purchase-1",
+    "line": 2,
+    "date": "2026-04-10",
+    "voucher_type": "Purchase",
+    "voucher_number": "P-1",
+    "narration": "Packing material",
+    "amount_paise": 5000000,
+    "posts": true,
+    "running_paise": 7000000,
+    "particulars": [
+     {
+      "guid": "demo-l-purchases",
+      "name": "Purchases"
+     }
+    ],
+    "bank": null
+   }
+  ],
+  "page": 1,
+  "page_size": 100,
+  "bills": {
+   "bills": [
+    {
+     "name": "OB-1",
+     "date": "2026-03-20",
+     "due_date": "2026-04-19",
+     "opening_paise": 2000000,
+     "movement_paise": -2000000,
+     "pending_paise": 0
+    },
+    {
+     "name": "P-77",
+     "date": "2026-04-10",
+     "due_date": "2026-05-10",
+     "opening_paise": 0,
+     "movement_paise": 0,
+     "pending_paise": 0
+    }
+   ],
+   "on_account_paise": 50000
+  },
+  "cost_centres": []
+ },
+ "trial_balance": {
+  "date": "2026-06-30",
+  "year_start": "2026-04-01",
+  "tree": [
+   {
+    "guid": "demo-g-capital-account",
+    "parent": null,
+    "type": "liability",
+    "primary": "Capital Account",
+    "opening_paise": 100000000,
+    "closing_paise": 100000000,
+    "lines": 0,
+    "ledgers": 1,
+    "sort_position": 10,
+    "children": [
+     {
+      "guid": "demo-l-capital",
+      "parent": "Capital Account",
+      "type": "liability",
+      "primary": "Capital Account",
+      "opening_paise": 100000000,
+      "closing_paise": 100000000,
+      "lines": 0,
+      "ledgers": 1,
+      "sort_position": null,
+      "children": [],
+      "kind": "ledger",
+      "name": "Capital"
+     }
+    ],
+    "kind": "group",
+    "name": "Capital Account"
+   },
+   {
+    "guid": "demo-g-current-liabilities",
+    "parent": null,
+    "type": "liability",
+    "primary": "Current Liabilities",
+    "opening_paise": 2000000,
+    "closing_paise": 1850000,
+    "lines": 4,
+    "ledgers": 2,
+    "sort_position": 20,
+    "children": [
+     {
+      "guid": "demo-g-duties-taxes",
+      "parent": "Current Liabilities",
+      "type": "liability",
+      "primary": "Current Liabilities",
+      "opening_paise": 0,
+      "closing_paise": 1800000,
+      "lines": 1,
+      "ledgers": 1,
+      "sort_position": 0,
+      "children": [
+       {
+        "guid": "demo-l-output-gst",
+        "parent": "Duties & Taxes",
+        "type": "liability",
+        "primary": "Current Liabilities",
+        "opening_paise": 0,
+        "closing_paise": 1800000,
+        "lines": 1,
+        "ledgers": 1,
+        "sort_position": null,
+        "children": [],
+        "kind": "ledger",
+        "name": "Output GST"
+       }
+      ],
+      "kind": "group",
+      "name": "Duties & Taxes"
+     },
+     {
+      "guid": "demo-g-sundry-creditors",
+      "parent": "Current Liabilities",
+      "type": "liability",
+      "primary": "Current Liabilities",
+      "opening_paise": 2000000,
+      "closing_paise": 50000,
+      "lines": 3,
+      "ledgers": 1,
+      "sort_position": 0,
+      "children": [
+       {
+        "guid": "demo-l-acme-logistics",
+        "parent": "Sundry Creditors",
+        "type": "liability",
+        "primary": "Current Liabilities",
+        "opening_paise": 2000000,
+        "closing_paise": 50000,
+        "lines": 3,
+        "ledgers": 1,
+        "sort_position": null,
+        "children": [],
+        "kind": "ledger",
+        "name": "Acme Logistics"
+       }
+      ],
+      "kind": "group",
+      "name": "Sundry Creditors"
+     }
+    ],
+    "kind": "group",
+    "name": "Current Liabilities"
+   },
+   {
+    "guid": "demo-g-current-assets",
+    "parent": null,
+    "type": "asset",
+    "primary": "Current Assets",
+    "opening_paise": -102000000,
+    "closing_paise": -106482600,
+    "lines": 5,
+    "ledgers": 3,
+    "sort_position": 30,
+    "children": [
+     {
+      "guid": "demo-g-bank-accounts",
+      "parent": "Current Assets",
+      "type": "asset",
+      "primary": "Current Assets",
+      "opening_paise": -97000000,
+      "closing_paise": -101800000,
+      "lines": 2,
+      "ledgers": 1,
+      "sort_position": 0,
+      "children": [
+       {
+        "guid": "demo-l-hdfc-current-a-c",
+        "parent": "Bank Accounts",
+        "type": "asset",
+        "primary": "Current Assets",
+        "opening_paise": -97000000,
+        "closing_paise": -101800000,
+        "lines": 2,
+        "ledgers": 1,
+        "sort_position": null,
+        "children": [],
+        "kind": "ledger",
+        "name": "HDFC Current A/c"
+       }
+      ],
+      "kind": "group",
+      "name": "Bank Accounts"
+     },
+     {
+      "guid": "demo-g-cash-in-hand",
+      "parent": "Current Assets",
+      "type": "asset",
+      "primary": "Current Assets",
+      "opening_paise": -5000000,
+      "closing_paise": -4682600,
+      "lines": 1,
+      "ledgers": 1,
+      "sort_position": 0,
+      "children": [
+       {
+        "guid": "demo-l-cash",
+        "parent": "Cash-in-Hand",
+        "type": "asset",
+        "primary": "Current Assets",
+        "opening_paise": -5000000,
+        "closing_paise": -4682600,
+        "lines": 1,
+        "ledgers": 1,
+        "sort_position": null,
+        "children": [],
+        "kind": "ledger",
+        "name": "Cash"
+       }
+      ],
+      "kind": "group",
+      "name": "Cash-in-Hand"
+     },
+     {
+      "guid": "demo-g-sundry-debtors",
+      "parent": "Current Assets",
+      "type": "asset",
+      "primary": "Current Assets",
+      "opening_paise": 0,
+      "closing_paise": 0,
+      "lines": 2,
+      "ledgers": 1,
+      "sort_position": 0,
+      "children": [
+       {
+        "guid": "demo-l-bharat-retail",
+        "parent": "Sundry Debtors",
+        "type": "asset",
+        "primary": "Current Assets",
+        "opening_paise": 0,
+        "closing_paise": 0,
+        "lines": 2,
+        "ledgers": 1,
+        "sort_position": null,
+        "children": [],
+        "kind": "ledger",
+        "name": "Bharat Retail"
+       }
+      ],
+      "kind": "group",
+      "name": "Sundry Debtors"
+     }
+    ],
+    "kind": "group",
+    "name": "Current Assets"
+   },
+   {
+    "guid": "demo-g-sales-accounts",
+    "parent": null,
+    "type": "income",
+    "primary": "Sales Accounts",
+    "opening_paise": 0,
+    "closing_paise": 10000000,
+    "lines": 1,
+    "ledgers": 1,
+    "sort_position": 40,
+    "children": [
+     {
+      "guid": "demo-l-sales",
+      "parent": "Sales Accounts",
+      "type": "income",
+      "primary": "Sales Accounts",
+      "opening_paise": 0,
+      "closing_paise": 10000000,
+      "lines": 1,
+      "ledgers": 1,
+      "sort_position": null,
+      "children": [],
+      "kind": "ledger",
+      "name": "Sales"
+     }
+    ],
+    "kind": "group",
+    "name": "Sales Accounts"
+   },
+   {
+    "guid": "demo-g-purchase-accounts",
+    "parent": null,
+    "type": "expense",
+    "primary": "Purchase Accounts",
+    "opening_paise": 0,
+    "closing_paise": -5000000,
+    "lines": 1,
+    "ledgers": 1,
+    "sort_position": 50,
+    "children": [
+     {
+      "guid": "demo-l-purchases",
+      "parent": "Purchase Accounts",
+      "type": "expense",
+      "primary": "Purchase Accounts",
+      "opening_paise": 0,
+      "closing_paise": -5000000,
+      "lines": 1,
+      "ledgers": 1,
+      "sort_position": null,
+      "children": [],
+      "kind": "ledger",
+      "name": "Purchases"
+     }
+    ],
+    "kind": "group",
+    "name": "Purchase Accounts"
+   },
+   {
+    "guid": "demo-g-indirect-expenses",
+    "parent": null,
+    "type": "expense",
+    "primary": "Indirect Expenses",
+    "opening_paise": 0,
+    "closing_paise": -367400,
+    "lines": 2,
+    "ledgers": 1,
+    "sort_position": 60,
+    "children": [
+     {
+      "guid": "demo-l-courier-charges",
+      "parent": "Indirect Expenses",
+      "type": "expense",
+      "primary": "Indirect Expenses",
+      "opening_paise": 0,
+      "closing_paise": -367400,
+      "lines": 2,
+      "ledgers": 1,
+      "sort_position": null,
+      "children": [],
+      "kind": "ledger",
+      "name": "Courier Charges"
+     }
+    ],
+    "kind": "group",
+    "name": "Indirect Expenses"
+   }
+  ],
+  "debit_paise": 111850000,
+  "credit_paise": 111850000,
+  "books_from": "2026-04-01"
+ }
+}

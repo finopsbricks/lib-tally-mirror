@@ -5,6 +5,8 @@ const config = {
   addons: ['storybook/viewport'],
   staticDirs: ['../public'],
   core: { disableTelemetry: true },
+  // The views (src/views) are async server components, as the apps' pages render them.
+  features: { experimentalRSC: true },
 };
 
 export default config;

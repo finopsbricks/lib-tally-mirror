@@ -2,6 +2,24 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2026-11-28
+
+No shape change: `MIRROR_SCHEMA_VERSION` stays 6.
+
+### Added
+
+- The pages themselves, in `views/`: one async server component per page (`OverviewPage`, `ChartPage`, `GroupsPage`, `GroupPage`, `LedgersPage`, `LedgerPage`, `VoucherTypesPage`, `VoucherTypePage`, `CostCategoriesPage`, `CostCategoryPage`, `CostCentresPage`, `CostCentrePage`, `VouchersPage`, `VoucherPage`, `ReportsPage`, `TrialBalancePage`, `BalanceSheetPage`, `ProfitLossPage`, `CashFlowPage`), moved from tally-sync's page files so the local and cloud mirrors mount the same pages. Each takes a `Mirror` (`views/mirror.js`: `read`, `company_href`, `crumbs`, `waiting`, `scroll_area`), the URL's `search` and, on a detail page, its object's GUID. `OverviewPage` has the overview's shared part (header, tie-out, masters and transactions) with slots for each mirror's own (`notice`, `health`, `history`), and exports `TieOut` and `ObjectCounts`.
+- `readCompanyMirror(db, tables?)` in `web/company.js`: the company, its tie-out and its tables' sizes over a `MirrorDb`, so the cloud reads it too. `db/sqlite.js`'s `readCompanyMirror(file)` is it over a file, every table counted.
+- `companySections(href)` and `NavGroup` are exported from `components/AppSidebar.jsx`, for the cloud's sidebar.
+- `WaitingForSync` takes `title` and `message` for a mirror's own words, and `plural` ("the ledgers show").
+- `MainContainer` takes `scroll_area`: for a shell that holds the page to the viewport (the cloud's), the area under the breadcrumb bar scrolls.
+- Stories for the views (a list, a detail page, a report and the overview) at phone and desktop widths, from the demo company's answers (`tests/fixtures/views.json`, `scripts/gen-view-fixtures.mjs`).
+
+### Fixed
+
+- `formatDate` writes the months out instead of asking `Intl`: Safari's `en-IN` writes September as "Sep", Node's "Sept", so a ledger's entries on an iPhone (formatted in a client component) failed to hydrate (React #418) whenever a September date was on the page. It writes what the server wrote before ("15 Sept 2025").
+- Two `@ts-check` errors: `costCentreCells.jsx`'s `CostCategoryRow` type, `model.js`'s `formatLedger` cast.
+
 ## [0.3.0] - 2026-11-28
 
 Shape change: `MIRROR_SCHEMA_VERSION` 6. A company file at version 5 is resynced in full; the cloud's mirror schema is recreated (`DROP SCHEMA mirror CASCADE`, then `sql/postgres.sql`).

@@ -5,6 +5,7 @@
 import TextLink from './TextLink.jsx';
 
 /** @typedef {{guid: string, name: string}} Ref */
+/** @typedef {import('../web/costCentres.js').CostCategoryRow} CostCategoryRow */
 
 /**
  * A cost centre's page.
