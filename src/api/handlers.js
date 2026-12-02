@@ -11,6 +11,7 @@ import { reportPeriod } from '../web/period.js';
 import { readBalanceSheet, readCashFlow, readProfitAndLoss, readTrialBalance } from '../web/reports.js';
 import { readVoucherObjects } from '../web/vouchers.js';
 import { answerOf, datesOf, fail, listOf, notFound, notReady, pagingOf } from './envelope.js';
+import { mergedPage, pendingToShow } from './pending.js';
 
 /** @typedef {import('../web/query.js').MirrorDb} MirrorDb */
 /** @typedef {import('./envelope.js').HandlerResult} HandlerResult */
@@ -21,6 +22,8 @@ import { answerOf, datesOf, fail, listOf, notFound, notReady, pagingOf } from '.
  * @property {URLSearchParams} search - the query string
  * @property {string} [guid] - the object's GUID, on a resource for one object
  * @property {unknown} [health] - the company's health, which each mirror reads its own way
+ * @property {import('./pending.js').PendingVoucher[]} [pending] - the mirror's pending vouchers (decision 0013); given,
+ *   the voucher reads merge them in and every voucher carries `sync_state`
  */
 
 /** @typedef {(db: MirrorDb, request: ApiRequest) => Promise<HandlerResult>} Handler */
@@ -99,23 +102,39 @@ export async function getChart(db) {
  * name: its own vouchers), `ledger` (a ledger's name: vouchers with an entry on it), `page`, `limit`.
  * @type {Handler}
  */
-export async function listVouchers(db, { search }) {
+export async function listVouchers(db, { search, pending }) {
   const range = datesOf(search, ['date_from', 'date_to']);
   if ('error' in range) return range.error;
   const paging = pagingOf(search);
-  const { vouchers, total } = await readVoucherObjects(db, {
-    ...range.dates,
-    voucher_type: search.get('voucher_type') ?? '',
-    ledger: search.get('ledger') ?? '',
+  /** @type {{date_from?: string, date_to?: string, voucher_type: string, ledger: string}} */
+  const filters = { ...range.dates, voucher_type: search.get('voucher_type') ?? '', ledger: search.get('ledger') ?? '' };
+  if (!pending) {
+    const { vouchers, total } = await readVoucherObjects(db, { ...filters, ...paging });
+    return listOf(vouchers, { ...paging, total });
+  }
+  const shown = await pendingToShow(db, pending, filters);
+  const tally_total = (await readVoucherObjects(db, { ...filters, page: 1, limit: 0 })).total;
+  const { vouchers, total } = await mergedPage({
+    shown,
+    tally_total,
     ...paging,
+    countUpTo: async (date) => (await readVoucherObjects(db, { ...filters, date_to: filters.date_to && filters.date_to < date ? filters.date_to : date, page: 1, limit: 0 })).total,
+    readTally: async (offset, limit) => (await readVoucherObjects(db, { ...filters, page: 1, limit, offset })).vouchers,
   });
   return listOf(vouchers, { ...paging, total });
 }
 
-/** GET vouchers/:guid: one voucher with its entries and allocations. @type {Handler} */
-export async function getVoucher(db, { guid = '' }) {
+/**
+ * GET vouchers/:guid: one voucher with its entries and allocations. With pending vouchers, it
+ * carries `sync_state`, and our key when a line wrote it.
+ * @type {Handler}
+ */
+export async function getVoucher(db, { guid = '', pending }) {
   const { vouchers } = await readVoucherObjects(db, { page: 1, limit: 1, guid });
-  return vouchers[0] ? { data: vouchers[0] } : notFound('Voucher');
+  if (!vouchers[0]) return notFound('Voucher');
+  if (!pending) return { data: vouchers[0] };
+  const ours = pending.find((p) => p.tally_guid === guid);
+  return { data: { ...vouchers[0], sync_state: 'synced', remote_id: ours?.remote_id ?? null, pending_voucher: ours?.id ?? null } };
 }
 
 /**

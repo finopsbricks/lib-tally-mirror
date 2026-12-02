@@ -25,6 +25,7 @@ The components need the app's `react`, `next` and `@fob/lib-ui` (in `transpilePa
 | `@fob/lib-tally-mirror/db/postgres.js` | an org in the cloud: `withOrgMirror(pool, org, read)`, `postgresMirrorDb`, `positionalSql` |
 | `@fob/lib-tally-mirror/web/*.js` | the readers over a `MirrorDb` (`chart`, `group`, `ledger`, `vouchers`, `costCentres`, `reports`, `model`, `query`, `company`: the overview's `readCompanyMirror(db)`) and their helpers (`format`, `period`) |
 | `@fob/lib-tally-mirror/api/*.js` | the API handlers (`handlers.js`) and the envelope (`envelope.js`), framework-free: `{status, body}` |
+| `@fob/lib-tally-mirror/vouchers/*.js` | pending vouchers a line writes (tally-sync decision 0013): `proposal.js` (`validateVoucherProposal`, the typed voucher) and `checks.js` (`readMasters(db)`, `checkVoucher`, `categoryOf`) |
 | `@fob/lib-tally-mirror/books.js` | which vouchers reach the books; `PROFIT_AND_LOSS`; the tie-out's types |
 | `@fob/lib-tally-mirror/components/*.jsx` | the page parts (tables, trees, report parts, sidebar and its `companySections(href)` and `NavGroup`), with stories |
 | `@fob/lib-tally-mirror/views/*.jsx` | the pages themselves, which both mirrors mount (below) |
@@ -56,6 +57,8 @@ A `Mirror` is what differs between the mirrors: `read(reader)` (the reader's ans
 | `vouchers` | `date_from`, `date_to` (inclusive), `voucher_type`, `ledger` (exact names), `page`, `limit` |
 | `reports/trial-balance`, `reports/balance-sheet` | `date` (default today) |
 | `reports/profit-loss`, `reports/cash-flow` | `date_from`, `date_to` (default the financial year to date) |
+
+**Pending vouchers.** A mirror that keeps pending vouchers passes them in the request (`pending`, `api/pending.js`'s `PendingVoucher`). `vouchers` then merges the approved ones Tally hasn't got into the list in date order (after Tally's of the same day), each in Tally's voucher shape with no GUID, and every voucher carries `sync_state` (`pending` or `synced`); one the agent has posted is shown as Tally's copy once the mirror holds its GUID. `vouchers/:guid` adds `sync_state`, `remote_id` and `pending_voucher`. Without `pending` both answer as before.
 
 A path under the base that isn't a resource answers `404 NOT_FOUND` with `unknownResource()`'s body, on both mirrors.
 

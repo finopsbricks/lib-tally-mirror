@@ -2,6 +2,16 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.0] - 2026-12-03
+
+No shape change: `MIRROR_SCHEMA_VERSION` stays 6. Answers without pending vouchers are as before.
+
+### Added
+
+- `vouchers/proposal.js` and `vouchers/checks.js`: the typed voucher a line writes as pending (tally-sync decision 0013), its validation, and the checks against a company's mirror (`readMasters(db)` reads what they need from either database), moved from tally-sync's outbox so the cloud runs the same checks.
+- `api/pending.js`: pending vouchers in the voucher reads. `listVouchers` and `getVoucher` take `pending` in the request; given, the list merges the approved vouchers Tally hasn't got in date order and every voucher carries `sync_state`.
+- `readVoucherObjects` takes an `offset` that replaces the page's, and a `limit` of 0 counts without reading.
+
 ## [0.5.0] - 2026-11-29
 
 Answers change (the mirror spec's open items). No shape change: `MIRROR_SCHEMA_VERSION` stays 6. The pages look as they did: their presentation adapts to the new signs.

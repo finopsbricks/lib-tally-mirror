@@ -66,10 +66,10 @@ export async function readVoucher(db, voucher_guid) {
 /**
  * A page of vouchers as the spec's objects, in date order and Tally's order within a day.
  * @param {MirrorDb} db
- * @param {VoucherFilter & {page: number, limit: number}} options
+ * @param {VoucherFilter & {page: number, limit: number, offset?: number}} options - offset, when given, replaces the page's
  * @returns {Promise<{vouchers: import('./model.js').Voucher[], total: number}>}
  */
-export async function readVoucherObjects(db, { date_from, date_to, voucher_type, ledger, guid, page, limit }) {
+export async function readVoucherObjects(db, { date_from, date_to, voucher_type, ledger, guid, page, limit, offset }) {
   const conditions = /** @type {[string, unknown][]} */ ([
     ['guid = ?', guid],
     ['date >= ?', date_from],
@@ -80,7 +80,7 @@ export async function readVoucherObjects(db, { date_from, date_to, voucher_type,
   const filter = conditions.length ? `WHERE ${conditions.map(([sql]) => sql).join(' AND ')}` : '';
   const params = conditions.map(([, value]) => value);
   const total = Number((await db.get(`SELECT count(*) AS n FROM trn_voucher ${filter}`, params))?.n ?? 0);
-  const rows = await db.query(`SELECT * FROM trn_voucher ${filter} ORDER BY date, ${db.pull_order} LIMIT ? OFFSET ?`, [...params, limit, (page - 1) * limit]);
+  const rows = limit > 0 ? await db.query(`SELECT * FROM trn_voucher ${filter} ORDER BY date, ${db.pull_order} LIMIT ? OFFSET ?`, [...params, limit, offset ?? (page - 1) * limit]) : [];
   return { vouchers: await withLedgerEntries(db, rows), total };
 }
 
