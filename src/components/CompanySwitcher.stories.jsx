@@ -1,6 +1,6 @@
 // @ts-check
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Sidebar, SidebarHeader, SidebarInset, SidebarProvider } from '@fob/lib-ui/primitives/sidebar';
+import { Sidebar, SidebarHeader, SidebarInset, SidebarProvider } from '@alexjv89/lib-ui/primitives/sidebar';
 import CompanySwitcher from './CompanySwitcher.jsx';
 
 const companies = [

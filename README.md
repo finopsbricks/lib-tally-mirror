@@ -5,13 +5,13 @@
 - **the local mirror**, [tally-sync](https://github.com/finopsbricks/tally-sync): a SQLite file per company on the Tally PC
 - **the cloud mirror**, tally.finopsbricks.com: the same tables in Postgres, one org per company
 
-Private. Taken by tag, like `@fob/lib-ui`:
+Private. Taken by tag, like `@alexjv89/lib-ui`:
 
 ```json
 "@fob/lib-tally-mirror": "github:finopsbricks/lib-tally-mirror#v0.5.0"
 ```
 
-The components need the app's `react`, `next` and `@fob/lib-ui` (in `transpilePackages`, with an `@source` for each package's `src` in the app's CSS); the cloud's binding needs `pg`, an optional peer. `react`, `next` and `@fob/lib-ui` aren't peer dependencies on purpose: tally-sync bundles this package into its npm tarball, and npm takes whatever a bundled package depends on, peers too, as part of the bundle, so it would install them empty.
+The components need the app's `react`, `next` and `@alexjv89/lib-ui` (in `transpilePackages`, with an `@source` for each package's `src` in the app's CSS); the cloud's binding needs `pg`, an optional peer. `react`, `next` and `@alexjv89/lib-ui` aren't peer dependencies on purpose: tally-sync bundles this package into its npm tarball, and npm takes whatever a bundled package depends on, peers too, as part of the bundle, so it would install them empty.
 
 ## What's in it
 

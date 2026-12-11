@@ -4,8 +4,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowLeftRight, BookOpen, FileType, FolderTree, Gauge, Landmark, ListTree, ReceiptText, Scale, Target, Tags, TrendingUp } from 'lucide-react';
-import Logo from '@fob/lib-ui/components/Logo';
-import { Separator } from '@fob/lib-ui/primitives/separator';
+import Logo from '@alexjv89/lib-ui/components/Logo';
+import { Separator } from '@alexjv89/lib-ui/primitives/separator';
 import {
   Sidebar,
   SidebarContent,
@@ -19,7 +19,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
-} from '@fob/lib-ui/primitives/sidebar';
+} from '@alexjv89/lib-ui/primitives/sidebar';
 import CompanySwitcher, { companyHref } from './CompanySwitcher.jsx';
 
 /**

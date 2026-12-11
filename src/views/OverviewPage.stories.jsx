@@ -1,6 +1,6 @@
 // @ts-check
 import { expect, within } from 'storybook/test';
-import { Badge } from '@fob/lib-ui/primitives/badge';
+import { Badge } from '@alexjv89/lib-ui/primitives/badge';
 import OverviewPage from './OverviewPage.jsx';
 import { DESKTOP, PHONE, fixtures, inShell, noSidewaysScroll } from './storyMirror.jsx';
 

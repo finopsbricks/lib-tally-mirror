@@ -1,11 +1,11 @@
 'use client';
 // @ts-check
 
-import Pagination from '@fob/lib-ui/components/Pagination';
-import { useIsMobile } from '@fob/lib-ui/hooks/use-mobile';
-import { cn } from '@fob/lib-ui/lib/utils';
-import { Badge } from '@fob/lib-ui/primitives/badge';
-import { DataTable } from '@fob/lib-ui/primitives/data-table/data-table';
+import Pagination from '@alexjv89/lib-ui/components/Pagination';
+import { useIsMobile } from '@alexjv89/lib-ui/hooks/use-mobile';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
+import { Badge } from '@alexjv89/lib-ui/primitives/badge';
+import { DataTable } from '@alexjv89/lib-ui/primitives/data-table/data-table';
 import TextLink from './TextLink.jsx';
 import { LedgerLink } from './ledgerCells.jsx';
 import { formatDate, formatMoney } from '../web/format.js';

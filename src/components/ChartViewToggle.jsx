@@ -3,7 +3,7 @@
 
 import { useRouter } from 'next/navigation';
 import { Network, Table2 } from 'lucide-react';
-import OutlineToggleGroup from '@fob/lib-ui/components/OutlineToggleGroup';
+import OutlineToggleGroup from '@alexjv89/lib-ui/components/OutlineToggleGroup';
 
 /**
  * Tree or Table for the chart of accounts (design-standards SegmentedControl: a view kept in

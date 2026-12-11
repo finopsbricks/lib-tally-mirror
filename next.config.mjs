@@ -2,7 +2,7 @@
 // taking this package lists both in its own transpilePackages.
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['@fob/lib-ui'],
+  transpilePackages: ['@alexjv89/lib-ui'],
 };
 
 export default nextConfig;

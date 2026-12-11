@@ -1,9 +1,9 @@
 'use client';
 // @ts-check
 
-import { useIsMobile } from '@fob/lib-ui/hooks/use-mobile';
-import { cn } from '@fob/lib-ui/lib/utils';
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@fob/lib-ui/primitives/table';
+import { useIsMobile } from '@alexjv89/lib-ui/hooks/use-mobile';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@alexjv89/lib-ui/primitives/table';
 import { GroupLink } from './GroupsTable.jsx';
 import { DrCrCells, DrCrHeads, LedgerLink } from './ledgerCells.jsx';
 import { drCr, formatMoney } from '../web/format.js';

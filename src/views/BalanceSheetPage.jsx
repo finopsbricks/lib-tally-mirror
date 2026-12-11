@@ -1,7 +1,7 @@
 // @ts-check
 import { notFound } from 'next/navigation';
-import AppBreadcrumbs from '@fob/lib-ui/components/AppBreadcrumbs';
-import PageHeader from '@fob/lib-ui/components/PageHeader';
+import AppBreadcrumbs from '@alexjv89/lib-ui/components/AppBreadcrumbs';
+import PageHeader from '@alexjv89/lib-ui/components/PageHeader';
 import MainContainer from '../components/MainContainer.jsx';
 import ReportTree from '../components/ReportTree.jsx';
 import { ledgerHref } from '../components/ledgerCells.jsx';

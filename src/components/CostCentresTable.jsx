@@ -1,9 +1,9 @@
 'use client';
 // @ts-check
 
-import { useIsMobile } from '@fob/lib-ui/hooks/use-mobile';
-import Pagination from '@fob/lib-ui/components/Pagination';
-import { DataTable } from '@fob/lib-ui/primitives/data-table/data-table';
+import { useIsMobile } from '@alexjv89/lib-ui/hooks/use-mobile';
+import Pagination from '@alexjv89/lib-ui/components/Pagination';
+import { DataTable } from '@alexjv89/lib-ui/primitives/data-table/data-table';
 import { CostCategoryLink, CostCentreLink } from './costCentreCells.jsx';
 import { drCr, formatMoney } from '../web/format.js';
 

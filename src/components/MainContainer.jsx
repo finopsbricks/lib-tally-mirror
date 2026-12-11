@@ -1,5 +1,5 @@
 // @ts-check
-import { cn } from '@fob/lib-ui/lib/utils';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
 
 /**
  * The content area under the breadcrumb bar (design-standards PageLayout). Blocks inside it

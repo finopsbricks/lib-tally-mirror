@@ -1,11 +1,11 @@
 // @ts-check
 import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
-import AlertBox from '@fob/lib-ui/components/AlertBox';
-import AppBreadcrumbs from '@fob/lib-ui/components/AppBreadcrumbs';
-import PageHeader from '@fob/lib-ui/components/PageHeader';
-import Pagination from '@fob/lib-ui/components/Pagination';
-import { Card } from '@fob/lib-ui/primitives/card';
+import AlertBox from '@alexjv89/lib-ui/components/AlertBox';
+import AppBreadcrumbs from '@alexjv89/lib-ui/components/AppBreadcrumbs';
+import PageHeader from '@alexjv89/lib-ui/components/PageHeader';
+import Pagination from '@alexjv89/lib-ui/components/Pagination';
+import { Card } from '@alexjv89/lib-ui/primitives/card';
 import CostCentreAllocations from '../components/CostCentreAllocations.jsx';
 import CostCentreLedgers from '../components/CostCentreLedgers.jsx';
 import { CostCategoryLink, CostCentreLink } from '../components/costCentreCells.jsx';

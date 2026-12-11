@@ -3,10 +3,10 @@
 
 import { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import { cn } from '@fob/lib-ui/lib/utils';
-import { Button } from '@fob/lib-ui/primitives/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@fob/lib-ui/primitives/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@fob/lib-ui/primitives/popover';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
+import { Button } from '@alexjv89/lib-ui/primitives/button';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@alexjv89/lib-ui/primitives/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@alexjv89/lib-ui/primitives/popover';
 
 /**
  * A group picked by typing part of its name, for a GET filter form: the chosen group's GUID

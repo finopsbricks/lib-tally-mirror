@@ -2,10 +2,10 @@
 // @ts-check
 
 import { Fragment } from 'react';
-import { useIsMobile } from '@fob/lib-ui/hooks/use-mobile';
-import { cn } from '@fob/lib-ui/lib/utils';
-import { Badge } from '@fob/lib-ui/primitives/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fob/lib-ui/primitives/table';
+import { useIsMobile } from '@alexjv89/lib-ui/hooks/use-mobile';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
+import { Badge } from '@alexjv89/lib-ui/primitives/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@alexjv89/lib-ui/primitives/table';
 import TextLink from './TextLink.jsx';
 import { DrCrCells, DrCrHeads, LedgerLink } from './ledgerCells.jsx';
 import { formatDate, formatMoney } from '../web/format.js';

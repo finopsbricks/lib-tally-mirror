@@ -2,11 +2,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Search } from 'lucide-react';
-import AlertBox from '@fob/lib-ui/components/AlertBox';
-import AppBreadcrumbs from '@fob/lib-ui/components/AppBreadcrumbs';
-import PageHeader from '@fob/lib-ui/components/PageHeader';
-import { Button } from '@fob/lib-ui/primitives/button';
-import { Input } from '@fob/lib-ui/primitives/input';
+import AlertBox from '@alexjv89/lib-ui/components/AlertBox';
+import AppBreadcrumbs from '@alexjv89/lib-ui/components/AppBreadcrumbs';
+import PageHeader from '@alexjv89/lib-ui/components/PageHeader';
+import { Button } from '@alexjv89/lib-ui/primitives/button';
+import { Input } from '@alexjv89/lib-ui/primitives/input';
 import MainContainer from '../components/MainContainer.jsx';
 import { WaitingForSync } from '../components/reportParts.jsx';
 import VoucherTypesTable from '../components/VoucherTypesTable.jsx';

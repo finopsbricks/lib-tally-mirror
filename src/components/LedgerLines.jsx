@@ -2,9 +2,9 @@
 // @ts-check
 
 import { Fragment } from 'react';
-import { useIsMobile } from '@fob/lib-ui/hooks/use-mobile';
-import { cn } from '@fob/lib-ui/lib/utils';
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@fob/lib-ui/primitives/table';
+import { useIsMobile } from '@alexjv89/lib-ui/hooks/use-mobile';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@alexjv89/lib-ui/primitives/table';
 import { DrCrCells, DrCrHeads, LedgerLink, TypeTag } from './ledgerCells.jsx';
 import { accountTypeLabel, drCr, formatMoney } from '../web/format.js';
 

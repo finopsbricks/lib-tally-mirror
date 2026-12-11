@@ -2,7 +2,7 @@
 // The details of a master (a voucher type, a cost category, a cost centre) as a label over
 // its value, laid out as the ledger page's details are. No 'use client': server pages use it.
 
-import { Badge } from '@fob/lib-ui/primitives/badge';
+import { Badge } from '@alexjv89/lib-ui/primitives/badge';
 
 /**
  * @typedef {Object} DetailField

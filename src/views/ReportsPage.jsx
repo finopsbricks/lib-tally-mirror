@@ -1,8 +1,8 @@
 // @ts-check
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import AppBreadcrumbs from '@fob/lib-ui/components/AppBreadcrumbs';
-import PageHeader from '@fob/lib-ui/components/PageHeader';
+import AppBreadcrumbs from '@alexjv89/lib-ui/components/AppBreadcrumbs';
+import PageHeader from '@alexjv89/lib-ui/components/PageHeader';
 import MainContainer from '../components/MainContainer.jsx';
 
 /** The four reports, in the sidebar's order, each with what it answers. */

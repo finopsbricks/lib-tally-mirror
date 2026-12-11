@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { cn } from '@fob/lib-ui/lib/utils';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
 import TextLink from './TextLink.jsx';
 import { formatAmount } from '../web/format.js';
 

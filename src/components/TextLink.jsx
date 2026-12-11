@@ -1,7 +1,7 @@
 // @ts-check
 
 import Link from 'next/link';
-import { cn } from '@fob/lib-ui/lib/utils';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
 
 /**
  * A reference to another page (a company, a ledger, a voucher), shown in the text colour

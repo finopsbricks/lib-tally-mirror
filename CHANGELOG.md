@@ -2,6 +2,14 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.0] - 2026-12-12
+
+No shape change: `MIRROR_SCHEMA_VERSION` stays 6.
+
+### Changed
+
+- The components import lib-ui as `@alexjv89/lib-ui` (its npm name from 0.17.0), not `@fob/lib-ui`. An app that renders them needs `@alexjv89/lib-ui` 0.17.0 or later; an app that uses only the readers and API handlers is unaffected.
+
 ## [0.6.0] - 2026-12-03
 
 No shape change: `MIRROR_SCHEMA_VERSION` stays 6. Answers without pending vouchers are as before.

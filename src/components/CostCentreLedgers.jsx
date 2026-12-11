@@ -1,8 +1,8 @@
 'use client';
 // @ts-check
 
-import { useIsMobile } from '@fob/lib-ui/hooks/use-mobile';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fob/lib-ui/primitives/table';
+import { useIsMobile } from '@alexjv89/lib-ui/hooks/use-mobile';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@alexjv89/lib-ui/primitives/table';
 import { DrCrCells, DrCrHeads, LedgerLink, TypeTag } from './ledgerCells.jsx';
 import { accountTypeLabel, formatMoney } from '../web/format.js';
 

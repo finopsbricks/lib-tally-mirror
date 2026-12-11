@@ -1,7 +1,7 @@
 // @ts-check
-import AppBreadcrumbs from '@fob/lib-ui/components/AppBreadcrumbs';
-import PageHeader from '@fob/lib-ui/components/PageHeader';
-import { Badge } from '@fob/lib-ui/primitives/badge';
+import AppBreadcrumbs from '@alexjv89/lib-ui/components/AppBreadcrumbs';
+import PageHeader from '@alexjv89/lib-ui/components/PageHeader';
+import { Badge } from '@alexjv89/lib-ui/primitives/badge';
 import MainContainer from '../components/MainContainer.jsx';
 import RowsTable from '../components/RowsTable.jsx';
 import Section from '../components/Section.jsx';

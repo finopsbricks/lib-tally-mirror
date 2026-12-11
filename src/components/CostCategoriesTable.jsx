@@ -1,8 +1,8 @@
 'use client';
 // @ts-check
 
-import { useIsMobile } from '@fob/lib-ui/hooks/use-mobile';
-import { DataTable } from '@fob/lib-ui/primitives/data-table/data-table';
+import { useIsMobile } from '@alexjv89/lib-ui/hooks/use-mobile';
+import { DataTable } from '@alexjv89/lib-ui/primitives/data-table/data-table';
 import { CostCategoryLink, allocatesText } from './costCentreCells.jsx';
 
 const COUNT = new Intl.NumberFormat('en-IN');

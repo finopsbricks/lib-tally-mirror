@@ -1,9 +1,9 @@
 'use client';
 // @ts-check
 
-import { useIsMobile } from '@fob/lib-ui/hooks/use-mobile';
-import { cn } from '@fob/lib-ui/lib/utils';
-import { DataTable } from '@fob/lib-ui/primitives/data-table/data-table';
+import { useIsMobile } from '@alexjv89/lib-ui/hooks/use-mobile';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
+import { DataTable } from '@alexjv89/lib-ui/primitives/data-table/data-table';
 import TextLink from './TextLink.jsx';
 import { NotInBooksTag } from './DetailFields.jsx';
 import { VoucherTypeLink, dayBookHref } from './voucherTypeCells.jsx';

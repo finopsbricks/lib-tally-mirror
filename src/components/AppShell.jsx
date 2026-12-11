@@ -1,7 +1,7 @@
 'use client';
 // @ts-check
 
-import { AppLayout } from '@fob/lib-ui';
+import { AppLayout } from '@alexjv89/lib-ui';
 import AppSidebar from './AppSidebar.jsx';
 
 /**

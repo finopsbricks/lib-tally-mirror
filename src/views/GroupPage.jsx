@@ -1,10 +1,10 @@
 // @ts-check
 import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
-import AlertBox from '@fob/lib-ui/components/AlertBox';
-import AppBreadcrumbs from '@fob/lib-ui/components/AppBreadcrumbs';
-import PageHeader from '@fob/lib-ui/components/PageHeader';
-import { Card } from '@fob/lib-ui/primitives/card';
+import AlertBox from '@alexjv89/lib-ui/components/AlertBox';
+import AppBreadcrumbs from '@alexjv89/lib-ui/components/AppBreadcrumbs';
+import PageHeader from '@alexjv89/lib-ui/components/PageHeader';
+import { Card } from '@alexjv89/lib-ui/primitives/card';
 import GroupChildren from '../components/GroupChildren.jsx';
 import { GroupLink } from '../components/GroupsTable.jsx';
 import { TypeTag } from '../components/ledgerCells.jsx';

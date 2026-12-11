@@ -5,7 +5,7 @@ import { useState } from 'react';
 import TextLink from './TextLink.jsx';
 import { ledgerHref } from './ledgerCells.jsx';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { cn } from '@fob/lib-ui/lib/utils';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
 import { accountTypeLabel, drCr, formatMoney } from '../web/format.js';
 
 const COUNT = new Intl.NumberFormat('en-IN');

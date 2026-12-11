@@ -3,9 +3,9 @@
 // ledger as a link, its type as a tag, and money as a Dr and a Cr column. No 'use client', so
 // server pages and client tables both use them.
 
-import { cn } from '@fob/lib-ui/lib/utils';
-import { Badge } from '@fob/lib-ui/primitives/badge';
-import { TableCell, TableHead } from '@fob/lib-ui/primitives/table';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
+import { Badge } from '@alexjv89/lib-ui/primitives/badge';
+import { TableCell, TableHead } from '@alexjv89/lib-ui/primitives/table';
 import TextLink from './TextLink.jsx';
 import { accountTypeLabel, drCr } from '../web/format.js';
 

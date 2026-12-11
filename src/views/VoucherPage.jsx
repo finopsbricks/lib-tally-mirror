@@ -1,8 +1,8 @@
 // @ts-check
 import { notFound } from 'next/navigation';
-import AlertBox from '@fob/lib-ui/components/AlertBox';
-import AppBreadcrumbs from '@fob/lib-ui/components/AppBreadcrumbs';
-import PageHeader from '@fob/lib-ui/components/PageHeader';
+import AlertBox from '@alexjv89/lib-ui/components/AlertBox';
+import AppBreadcrumbs from '@alexjv89/lib-ui/components/AppBreadcrumbs';
+import PageHeader from '@alexjv89/lib-ui/components/PageHeader';
 import DetailFields from '../components/DetailFields.jsx';
 import { LedgerLink } from '../components/ledgerCells.jsx';
 import LedgerLines from '../components/LedgerLines.jsx';

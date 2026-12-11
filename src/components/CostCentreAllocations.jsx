@@ -1,9 +1,9 @@
 'use client';
 // @ts-check
 
-import { useIsMobile } from '@fob/lib-ui/hooks/use-mobile';
-import { cn } from '@fob/lib-ui/lib/utils';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fob/lib-ui/primitives/table';
+import { useIsMobile } from '@alexjv89/lib-ui/hooks/use-mobile';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@alexjv89/lib-ui/primitives/table';
 import TextLink from './TextLink.jsx';
 import { NotInBooksTag } from './DetailFields.jsx';
 import { DrCrCells, DrCrHeads, LedgerLink, TypeTag } from './ledgerCells.jsx';

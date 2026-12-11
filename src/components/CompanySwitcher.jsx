@@ -10,8 +10,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from '@fob/lib-ui/primitives/dropdown-menu';
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@fob/lib-ui/primitives/sidebar';
+} from '@alexjv89/lib-ui/primitives/dropdown-menu';
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@alexjv89/lib-ui/primitives/sidebar';
 
 /**
  * A company's Overview, `/companies/<guid>`.

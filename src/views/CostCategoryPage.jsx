@@ -1,8 +1,8 @@
 // @ts-check
 import { notFound } from 'next/navigation';
-import AlertBox from '@fob/lib-ui/components/AlertBox';
-import AppBreadcrumbs from '@fob/lib-ui/components/AppBreadcrumbs';
-import PageHeader from '@fob/lib-ui/components/PageHeader';
+import AlertBox from '@alexjv89/lib-ui/components/AlertBox';
+import AppBreadcrumbs from '@alexjv89/lib-ui/components/AppBreadcrumbs';
+import PageHeader from '@alexjv89/lib-ui/components/PageHeader';
 import { allocatesText } from '../components/costCentreCells.jsx';
 import CostCentresTable from '../components/CostCentresTable.jsx';
 import DetailFields from '../components/DetailFields.jsx';
