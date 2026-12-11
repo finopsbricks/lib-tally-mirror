@@ -50,7 +50,7 @@
     "js-yaml": "^4.1.0"
   },
   "devDependencies": {
-    "@fob/lib-ui": "github:finopsbricks/lib-ui#v0.10.1",
+    "@fob/lib-ui": "github:alexjv89/lib-ui#v0.10.1",
     "@jest/globals": "^30.0.0",
     "@storybook/nextjs": "^9.1.20",
     "@storybook/test-runner": "^0.23.0",

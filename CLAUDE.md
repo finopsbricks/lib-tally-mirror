@@ -10,7 +10,7 @@ Guidance for Claude Code when working with this package.
 
 - **`apps/tally-sync`**: the local mirror (SQLite). Keeps the pull from Tally, the tie-out, `agent.db` and its own frame (company switcher, `/companies/[guid]/…` page files that mount `views/`, routes).
 - **`apps/tally.finopsbricks.com`**: the cloud mirror (Postgres). Keeps the load of uploaded company files, auth, org shell and its routes; its `/orgs/[o_id]/…` page files mount `views/` too.
-- **`lib/lib-ui`**: the components' design system.
+- **`~/ec2code/alex/lib-ui`**: the components' design system.
 
 ## Rules
 
