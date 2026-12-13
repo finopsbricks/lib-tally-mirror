@@ -2,6 +2,15 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.0] - 2026-12-13
+
+No shape change: `MIRROR_SCHEMA_VERSION` stays 6.
+
+### Added
+
+- `ledgers/proposal.js`: the typed ledger a line proposes for Tally (tally.finopsbricks.com decision 0002), `create` (the whole ledger: name and parent at least) or `alter` (a ledger's GUID and only the fields that change), and `validateLedgerProposal`. Its fields are mst_ledger's: name, parent, mailing details, PAN, GSTIN, registration type, bill-wise, cost centres, email, mobile; any other is refused. `gstinProblem` checks a GSTIN's form: its pattern, state code and check character.
+- `ledgers/checks.js`: the checks on a pending ledger against a company's mirror, for the cloud and the agent alike. `readLedgerMasters(db)` reads the groups and ledgers from either database; `checkLedger` finds a missing group (`GROUP_MISSING`), a name another ledger has, whatever its case (`LEDGER_NAME_TAKEN`), an alter's missing ledger (`LEDGER_MISSING`), a ledger Tally changed since the alter was proposed (`CHANGED_IN_TALLY`, against `ledgerBefore`'s values) and a GSTIN without the ledger's PAN (`GSTIN_PAN_MISMATCH`).
+
 ## [0.7.0] - 2026-12-12
 
 No shape change: `MIRROR_SCHEMA_VERSION` stays 6.

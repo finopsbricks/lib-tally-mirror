@@ -26,6 +26,7 @@ The components need the app's `react`, `next` and `@alexjv89/lib-ui` (in `transp
 | `@fob/lib-tally-mirror/web/*.js` | the readers over a `MirrorDb` (`chart`, `group`, `ledger`, `vouchers`, `costCentres`, `reports`, `model`, `query`, `company`: the overview's `readCompanyMirror(db)`) and their helpers (`format`, `period`) |
 | `@fob/lib-tally-mirror/api/*.js` | the API handlers (`handlers.js`) and the envelope (`envelope.js`), framework-free: `{status, body}` |
 | `@fob/lib-tally-mirror/vouchers/*.js` | pending vouchers a line writes (tally-sync decision 0013): `proposal.js` (`validateVoucherProposal`, the typed voucher) and `checks.js` (`readMasters(db)`, `checkVoucher`, `categoryOf`) |
+| `@fob/lib-tally-mirror/ledgers/*.js` | pending ledgers a line proposes (tally.finopsbricks.com decision 0002): `proposal.js` (`validateLedgerProposal`, `gstinProblem`, the typed ledger: `create` with the whole ledger, `alter` with only the fields that change) and `checks.js` (`readLedgerMasters(db)`, `checkLedger`, `ledgerBefore`) |
 | `@fob/lib-tally-mirror/books.js` | which vouchers reach the books; `PROFIT_AND_LOSS`; the tie-out's types |
 | `@fob/lib-tally-mirror/components/*.jsx` | the page parts (tables, trees, report parts, sidebar and its `companySections(href)` and `NavGroup`), with stories |
 | `@fob/lib-tally-mirror/views/*.jsx` | the pages themselves, which both mirrors mount (below) |
