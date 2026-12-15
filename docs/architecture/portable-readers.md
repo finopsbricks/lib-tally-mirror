@@ -1,8 +1,22 @@
 # Readers Run on SQLite and Postgres
 
 Every reader in `src/web/` runs on both mirrors: the local SQLite file and the cloud's Postgres.
-The README's "The readers and their database" says how each `MirrorDb` binding works. This note
-gives the rules a reader's code must keep so that both give the same answer.
+This note says how each binding works, and the rules a reader's code must keep so that both
+give the same answer.
+
+## The bindings
+
+Every reader takes a `MirrorDb`: `{query(sql, params), get(sql, params), pull_order}`.
+
+- **SQLite:** `withMirror(file, read)` opens a company file read-only, checks that its
+  `user_version` is `MIRROR_SCHEMA_VERSION` (else `'outdated'`), and runs `read`. `pull_order` is `rowid`.
+- **Postgres:** `withOrgMirror(pool, org, read)` runs `read` in one read-only transaction whose
+  `search_path` is `mirror_org`: a view per table that shows only the rows of the org in the
+  `mirror.org` setting. So the readers' SQL needs no org condition, and gets one snapshot. It
+  turns `?` into `$n` and gives values back as SQLite does: DATE as `YYYY-MM-DD`, TIMESTAMPTZ as
+  an ISO string, BOOLEAN as 1/0, JSON as text, BIGINT and NUMERIC as numbers. Text columns are
+  `COLLATE "C"`, so names sort and page in SQLite's byte order. `pull_order` is a column the load
+  fills from each row's rowid in the uploaded file ([the Postgres tables](postgres-tables.md)).
 
 ## Rules
 
